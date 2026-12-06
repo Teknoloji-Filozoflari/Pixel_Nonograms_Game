@@ -61,7 +61,8 @@ def test_language_switch_preserves_moves_zoom_and_saved_preference(app, window):
     assert saved.value("language") == "en"
     assert game.title_label.text() == "First Step"
     game.return_to_library()
-    card = next(c for c in window.collection.cards if c.entry.puzzle.id == "ilk-adim-01")
+    window.collection.open_album(None)
+    card = window.collection.card_for("ilk-adim-01")
     assert card.preview.image.pixelColor(2, 0) == theme_color(card.preview, "ink")
     window.collection.set_language("tr")
     assert card.preview.image.pixelColor(2, 0) == theme_color(card.preview, "ink")

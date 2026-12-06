@@ -46,8 +46,10 @@ def test_library_has_only_four_filters_and_reads_entries_once(app, tmp_path, mon
     monkeypatch.setattr(library, "entries", entries)
     screen = CollectionScreen(library)
     assert calls == 1
+    assert not screen.browsing
+    screen.open_album(None)
     assert tuple(screen.category_buttons) == (
-        "Tümü", "Devam eden", "Favoriler", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
+        "Tümü", "Devam eden", "Favoriler", "Tamamlanan", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
     )
     for obsolete in ("show_names_checkbox", "size_combo", "color_combo", "status_combo",
                      "difficulty_combo", "collection_combo", "sort_combo", "album_button"):
@@ -87,6 +89,7 @@ def test_main_window_open_continue_return_and_close(app, tmp_path):
     window.show()
     app.processEvents()
     assert window.stack.currentWidget() is window.collection
+    window.collection.open_album(None)
     card = next(card for card in window.collection.cards if card.entry.puzzle.id == "ilk-adim-01")
     card.open_button.click()
     assert window.game_screen is not None
@@ -115,6 +118,7 @@ def test_corrupt_progress_card_is_visible_but_cannot_open(app, tmp_path):
     )
     database.connection.commit()
     screen = CollectionScreen(library)
+    screen.open_album(None)
     screen.show()
     app.processEvents()
     card = next(card for card in screen.cards if card.entry.puzzle.id == first.id)
@@ -131,6 +135,7 @@ def test_discovery_preview_uses_saved_moves_and_reveals_only_on_completion(app, 
     settings = QSettings(str(tmp_path / "discovery.ini"), QSettings.Format.IniFormat)
     puzzle = library.get("ilk-adim-01")
     screen = CollectionScreen(library, settings=settings)
+    screen.open_album(None)
 
     def card():
         return next(item for item in screen.cards if item.entry.puzzle.id == puzzle.id)
@@ -179,6 +184,7 @@ def test_names_are_always_visible_despite_legacy_preference(app, tmp_path):
     settings = QSettings(str(tmp_path / "names.ini"), QSettings.Format.IniFormat)
     settings.setValue("discovery/show_names", False)
     window = MainWindow(library, manager, settings=settings)
+    window.collection.open_album(None)
     puzzle = library.get("ilk-adim-01")
     assert all(c.title_label.text() == c.entry.puzzle.title for c in window.collection.cards)
     window.open_puzzle(puzzle.id)
@@ -226,7 +232,8 @@ def test_resume_collections_album_and_next_puzzle(app, tmp_path):
     assert manager.load(first).completed
     window.game_screen.return_to_library()
     screen = window.collection
-    card = next(c for c in screen.cards if c.entry.puzzle.id == first.id)
+    screen.open_album(None)
+    card = screen.card_for(first.id)
     assert card.entry.status is PuzzleStatus.COMPLETED
     assert card.title_label.text() == first.title
     window.close()
@@ -260,6 +267,7 @@ def test_in_progress_category_lists_only_started_puzzles(app, tmp_path):
     session.fill_cell(2, 0)
     manager.save(session)
     screen = CollectionScreen(library)
+    screen.open_album(None)
     screen.select_category("Devam eden")
     assert [c.entry.puzzle.id for c in screen.cards] == [puzzle.id]
     screen.close()
@@ -269,6 +277,7 @@ def test_in_progress_category_lists_only_started_puzzles(app, tmp_path):
 def test_refresh_reuses_unchanged_cards(app, tmp_path):
     database, manager, library = build_library(tmp_path)
     screen = CollectionScreen(library)
+    screen.open_album(None)
     before = list(screen.cards)
     session = GameSession(before[0].entry.puzzle)
     session.fill_cell(0, 0)
@@ -277,4 +286,67 @@ def test_refresh_reuses_unchanged_cards(app, tmp_path):
     assert screen.cards[0] is not before[0]
     assert screen.cards[1:] == before[1:]
     screen.close()
+    database.close()
+
+
+def test_gallery_home_shows_albums_and_continue_row(app, tmp_path):
+    from pixel_nonograms.services.albums import ALBUMS, album_for
+
+    database, manager, library = build_library(tmp_path)
+    puzzle = library.get("kalp-10-01")
+    session = GameSession(puzzle)
+    session.fill_cell(1, 0)
+    manager.save(session)
+    screen = CollectionScreen(library)
+    assert not screen.browsing
+    assert [tile.entry.puzzle.id for tile in screen.continue_tiles] == [puzzle.id]
+    titles = [card.title_label.text() for card in screen.album_cards]
+    assert titles[0] == "Tüm bulmacalar"
+    assert "Sergim" not in titles  # nothing completed yet
+    album_totals = {card.album_id: card.total for card in screen.album_cards[1:]}
+    assert sum(album_totals.values()) == len(library.puzzles)
+    assert set(album_totals) <= {album.id for album in ALBUMS}
+    screen.open_album("classics")
+    assert screen.browsing
+    assert screen.visible_entries
+    assert all(album_for(e.puzzle) == "classics" for e in screen.visible_entries)
+    assert screen.album_title_label.text() == "Klasikler"
+    screen.category_buttons["Renkli"].click()
+    assert all(
+        album_for(e.puzzle) == "classics" and e.puzzle.is_colored for e in screen.visible_entries
+    )
+    screen.gallery_button.click()
+    assert not screen.browsing
+    screen.close()
+    database.close()
+
+
+def test_my_gallery_lists_completed_pictures(app, tmp_path):
+    database, manager, library = build_library(tmp_path)
+    puzzle = library.get("ilk-adim-01")
+    session = GameSession(puzzle)
+    for y, row in enumerate(puzzle.solution):
+        for x, color in enumerate(row):
+            if color:
+                session.fill_cell(x, y)
+    manager.save(session)
+    screen = CollectionScreen(library)
+    gallery = next(c for c in screen.album_cards if c.title_label.text() == "Sergim")
+    assert gallery.completed_count == gallery.total == 1
+    assert len(gallery.cover.pictures) == 1
+    gallery.open_requested.emit(None)
+    assert screen.category == "Tamamlanan"
+    assert [e.puzzle.id for e in screen.visible_entries] == [puzzle.id]
+    screen.close()
+    database.close()
+
+
+def test_next_puzzle_stays_in_same_album(app, tmp_path):
+    from pixel_nonograms.services.albums import album_for
+
+    database, manager, library = build_library(tmp_path)
+    window = MainWindow(library, manager)
+    first = next(p for p in library.puzzles if p.id.startswith("extended-"))
+    assert album_for(library.get(window._next_puzzle_id(first.id))) == album_for(first)
+    window.close()
     database.close()

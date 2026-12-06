@@ -11,6 +11,7 @@ from pixel_nonograms.core import GameSession
 from pixel_nonograms.i18n import tr
 from pixel_nonograms.persistence import SaveManager
 from pixel_nonograms.services import InventoryService, PuzzleLibrary, PuzzleStatus
+from pixel_nonograms.services.albums import album_for
 
 from .collection_screen import CollectionScreen
 from .theme import CONTROL_STYLE, apply_theme, set_theme_style, theme_for
@@ -131,7 +132,10 @@ class MainWindow(QMainWindow):
             ),
         )
         current = next(i for i, entry in enumerate(entries) if entry.puzzle.id == current_id)
-        for entry in entries[current + 1 :] + entries[:current]:
+        album = album_for(entries[current].puzzle)
+        ordered = entries[current + 1 :] + entries[:current]
+        # Stay in the same album first so a picture collection fills up before moving on.
+        for entry in sorted(ordered, key=lambda e: album_for(e.puzzle) != album):
             if entry.status in (PuzzleStatus.UNSTARTED, PuzzleStatus.IN_PROGRESS):
                 return entry.puzzle.id
         return None
