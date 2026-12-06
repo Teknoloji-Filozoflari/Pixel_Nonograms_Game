@@ -90,7 +90,83 @@ class MainWindow(QMainWindow):
         dialog = SettingsDialog(self.settings, self)
         dialog.editor_requested.connect(self.open_editor)
         dialog.tutorial_requested.connect(self.collection.open_tutorial)
+        dialog.import_requested.connect(self.choose_puzzle_file)
+        dialog.backup_requested.connect(self.choose_backup_file)
+        dialog.restore_requested.connect(self.choose_restore_file)
         dialog.exec()
+
+    def choose_puzzle_file(self) -> None:
+        from PySide6.QtWidgets import QFileDialog
+
+        path, _ = QFileDialog.getOpenFileName(
+            self, tr("Bulmaca dosyası aç (.nono)"), str(Path.home()), "Nonogram (*.nono)"
+        )
+        if path:
+            self.import_puzzle_path(path)
+
+    def import_puzzle_path(self, path: str | Path) -> bool:
+        from pixel_nonograms.services import import_puzzle_file
+
+        try:
+            puzzle = import_puzzle_file(
+                path,
+                self.user_puzzles_dir,
+                existing_ids=frozenset(p.id for p in self.library.puzzles),
+            )
+            self.library.add_puzzle(puzzle)
+        except Exception as exc:
+            QMessageBox.warning(self, tr("Bulmaca eklenemedi"), tr(str(exc)))
+            return False
+        self.collection.open_album("mine")
+        return True
+
+    def choose_backup_file(self) -> None:
+        from datetime import date
+
+        from PySide6.QtWidgets import QFileDialog
+
+        default = Path.home() / f"piksel-nonogram-yedek-{date.today().isoformat()}.sqlite3"
+        path, _ = QFileDialog.getSaveFileName(
+            self, tr("İlerlemeyi yedekle"), str(default), "SQLite (*.sqlite3)"
+        )
+        if path:
+            self.backup_progress_to(path)
+
+    def backup_progress_to(self, path: str | Path) -> bool:
+        try:
+            self.library.database.backup_to(path)
+        except Exception as exc:
+            QMessageBox.warning(self, tr("Yedek alınamadı"), tr(str(exc)))
+            return False
+        return True
+
+    def choose_restore_file(self) -> None:
+        from PySide6.QtWidgets import QFileDialog
+
+        path, _ = QFileDialog.getOpenFileName(
+            self, tr("Yedeği geri yükle"), str(Path.home()), "SQLite (*.sqlite3 *.db)"
+        )
+        if not path:
+            return
+        answer = QMessageBox.question(
+            self,
+            tr("Yedeği geri yükle"),
+            tr("Şu anki ilerlemenin yerine yedekteki ilerleme gelecek. Devam edilsin mi?"),
+        )
+        if answer == QMessageBox.StandardButton.Yes:
+            self.restore_progress_from(path)
+
+    def restore_progress_from(self, path: str | Path) -> bool:
+        if self.game_screen is not None or self.editor_screen is not None:
+            return False
+        try:
+            self.library.database.restore_from(path)
+            self.library.refresh_after_restore()
+        except Exception as exc:
+            QMessageBox.warning(self, tr("Yedek geri yüklenemedi"), tr(str(exc)))
+            return False
+        self.collection.show_gallery()
+        return True
 
     def open_puzzle(self, puzzle_id: str) -> None:
         if self.game_screen is not None or self.editor_screen is not None:

@@ -2,7 +2,8 @@
 from importlib import import_module
 
 _EXPORTS = {
-    "editor": ("EditorSaveResult", "load_user_puzzles", "save_editor_puzzle"),
+    "editor": ("EditorSaveResult", "export_puzzle_file", "import_puzzle_file",
+               "load_user_puzzles", "save_editor_puzzle"),
     "image_import": ("ImageImportResult", "convert_image_to_puzzle"),
     "inventory": ("ITEM_NAMES", "AidResult", "InventoryService"),
     "puzzle_library": ("PuzzleEntry", "PuzzleLibrary", "PuzzleQuery", "PuzzleSort",

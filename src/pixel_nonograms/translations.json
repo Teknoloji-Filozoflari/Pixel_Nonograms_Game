@@ -2440,5 +2440,107 @@
     "Curador",
     "Куратор",
     "Curator"
+  ],
+  "Bulmaca dosyası aç (.nono)": [
+    "Tapmaca faylı aç (.nono)",
+    "Abrir archivo de puzle (.nono)",
+    "Открыть файл головоломки (.nono)",
+    "Open puzzle file (.nono)"
+  ],
+  "Başka bir oyuncunun paylaştığı bulmacayı ekle": [
+    "Başqa oyunçunun paylaşdığı tapmacanı əlavə et",
+    "Añade un puzle compartido por otro jugador",
+    "Добавить головоломку другого игрока",
+    "Add a puzzle shared by another player"
+  ],
+  "Kayıtlar": [
+    "Qeydlər",
+    "Datos guardados",
+    "Сохранения",
+    "Saved data"
+  ],
+  "İlerlemeyi yedekle": [
+    "İrəliləyişi ehtiyat saxla",
+    "Copia de seguridad del progreso",
+    "Резервная копия прогресса",
+    "Back up progress"
+  ],
+  "Yedeği geri yükle": [
+    "Ehtiyat nüsxəni bərpa et",
+    "Restaurar copia",
+    "Восстановить из копии",
+    "Restore backup"
+  ],
+  "Şu anki ilerlemenin yerine yedekteki ilerleme gelecek. Devam edilsin mi?": [
+    "Hazırkı irəliləyiş ehtiyat nüsxə ilə əvəz olunacaq. Davam edilsin?",
+    "El progreso actual se reemplazará por el de la copia. ¿Continuar?",
+    "Текущий прогресс будет заменён копией. Продолжить?",
+    "Your current progress will be replaced by the backup. Continue?"
+  ],
+  "Yedek alınamadı": [
+    "Ehtiyat nüsxə alınmadı",
+    "No se pudo crear la copia",
+    "Не удалось создать копию",
+    "Could not back up"
+  ],
+  "Yedek geri yüklenemedi": [
+    "Ehtiyat nüsxə bərpa olunmadı",
+    "No se pudo restaurar la copia",
+    "Не удалось восстановить копию",
+    "Could not restore backup"
+  ],
+  "Bu dosya Piksel Nonogram yedeği değil": [
+    "Bu fayl Piksel Nonoqram ehtiyat nüsxəsi deyil",
+    "Este archivo no es una copia de Pixel Nonogram",
+    "Это не резервная копия Пиксель Нонограммы",
+    "This file is not a Pixel Nonogram backup"
+  ],
+  "Yedek dosyası bulunamadı": [
+    "Ehtiyat faylı tapılmadı",
+    "No se encontró la copia",
+    "Файл копии не найден",
+    "Backup file not found"
+  ],
+  "Yedek, kullanılan kayıt dosyasının üzerine yazılamaz": [
+    "Ehtiyat nüsxə işlənən faylın üzərinə yazıla bilməz",
+    "La copia no puede sobrescribir el archivo en uso",
+    "Копию нельзя записать поверх рабочего файла",
+    "The backup cannot overwrite the live save file"
+  ],
+  "Bu bulmaca zaten kütüphanede": [
+    "Bu tapmaca artıq kitabxanadadır",
+    "Este puzle ya está en la biblioteca",
+    "Эта головоломка уже есть в библиотеке",
+    "This puzzle is already in the library"
+  ],
+  "Bulmacanın tek bir çözümü yok": [
+    "Tapmacanın yeganə həlli yoxdur",
+    "El puzle no tiene una única solución",
+    "У головоломки нет единственного решения",
+    "The puzzle does not have a single solution"
+  ],
+  "Bulmacayı paylaş (.nono)": [
+    "Tapmacanı paylaş (.nono)",
+    "Compartir puzle (.nono)",
+    "Поделиться головоломкой (.nono)",
+    "Share puzzle (.nono)"
+  ],
+  "Cevabı gör": [
+    "Cavabı gör",
+    "Ver respuesta",
+    "Показать ответ",
+    "View answer"
+  ],
+  "Tahtan, ödüllerin ve görevlerin değişmez.": [
+    "Lövhən, mükafatların və tapşırıqların dəyişmir.",
+    "Tu tablero, premios y misiones no cambian.",
+    "Поле, награды и задания не меняются.",
+    "Your board, rewards and missions stay unchanged."
+  ],
+  "Bulmaca kaydedilemedi": [
+    "Tapmaca saxlanmadı",
+    "No se pudo guardar el puzle",
+    "Не удалось сохранить головоломку",
+    "Could not save the puzzle"
   ]
 }

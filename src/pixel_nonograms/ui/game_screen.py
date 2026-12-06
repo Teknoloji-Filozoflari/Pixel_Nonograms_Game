@@ -166,6 +166,11 @@ class GameScreen(QWidget):
                 "orta tuş veya taşıma aracıyla yakınlaştırılmış ızgarayı kaydır."),
             )
         )
+        settings_menu.addSeparator()
+        export_action = settings_menu.addAction(tr("Bulmacayı paylaş (.nono)"))
+        export_action.triggered.connect(self._export_puzzle_file)
+        answer_action = settings_menu.addAction(tr("Cevabı gör"))
+        answer_action.triggered.connect(self.show_answer)
         settings_button.setMenu(settings_menu)
         header.addWidget(settings_button)
         self.exit_button = self._icon_button("exit", tr("Çıkış"), size=40)
@@ -784,6 +789,52 @@ class GameScreen(QWidget):
         if not self.settings.value("appearance/reduce_motion", False, type=bool):
             self.reveal_animation = self.completion_preview.play(REVEAL_DURATION_MS)
             dialog.finished.connect(self.reveal_animation.stop)
+
+    def show_answer(self) -> QDialog:
+        """Show the solution without changing the board, rewards or progress."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle(tr("Cevabı gör"))
+        set_theme_style(dialog, """
+            QDialog { background: $panel; color: $text; }
+            QLabel { color: $text; background: transparent; }
+        """)
+        layout = QVBoxLayout(dialog)
+        picture = RevealPicture(self.session.puzzle, dialog)
+        picture.setFixedSize(320, 320)
+        layout.addWidget(picture, 0, Qt.AlignmentFlag.AlignHCenter)
+        note = QLabel(tr("Tahtan, ödüllerin ve görevlerin değişmez."))
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        close = QPushButton(tr("Kapat"))
+        close.clicked.connect(dialog.accept)
+        layout.addWidget(close)
+        apply_theme(dialog, theme_for(self).name)
+        self.answer_dialog = dialog
+        dialog.open()
+        return dialog
+
+    def _export_puzzle_file(self) -> None:
+        from PySide6.QtWidgets import QFileDialog
+
+        default = Path.home() / f"{self.session.puzzle.id}.nono"
+        path, _ = QFileDialog.getSaveFileName(
+            self, tr("Bulmacayı paylaş (.nono)"), str(default), "Nonogram (*.nono)"
+        )
+        if path:
+            self.export_puzzle_to(path)
+
+    def export_puzzle_to(self, path) -> bool:
+        from pixel_nonograms.services import export_puzzle_file
+
+        puzzle = self.session.puzzle
+        if self.save_manager is not None:
+            puzzle = self.save_manager.original(puzzle.id) or puzzle
+        try:
+            export_puzzle_file(puzzle, path)
+        except Exception as exc:
+            QMessageBox.warning(self, tr("Bulmaca kaydedilemedi"), tr(str(exc)))
+            return False
+        return True
 
     def _export_picture(self) -> None:
         from PySide6.QtWidgets import QFileDialog

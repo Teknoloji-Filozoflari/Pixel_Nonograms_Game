@@ -103,6 +103,11 @@ class PuzzleLibrary:
             members.setdefault(album_for(puzzle), set()).add(puzzle.id)
         register_album_members({album: frozenset(ids) for album, ids in members.items()})
 
+    def refresh_after_restore(self) -> None:
+        """Re-apply start-up checks after progress was replaced from a backup."""
+        self.database.refresh_milestones()
+        self.database.grant_missing_puzzle_rewards(tuple(self._puzzles.values()))
+
     @property
     def puzzles(self) -> tuple[Puzzle, ...]:
         return tuple(self._puzzles.values())

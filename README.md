@@ -27,6 +27,9 @@
 | 🌍 **Beş dil** | Türkçe, Azerbaycan Türkçesi, İngilizce, İspanyolca ve Rusça. |
 | 💾 **Yerel ilerleme** | Bulmacalar ve kayıtlar çevrimdışı çalışır; ilerleme SQLite ile saklanır. |
 | 🖥️ **Büyük tahtalara uygun** | Yakınlaştırma, kaydırma ve tam ekran tahta görünümü. |
+| 🖼️ **Galeri ve albümler** | Tamamlanan resimler albümleri doldurur; numaralı renk kutuları ve resmin ortaya çıkış animasyonu. |
+| 📅 **Günün bulmacası** | Her gün yeni bir bulmaca, seri sayacı, en iyi süreler ve 1.000 bulmacaya kadar süren görevler. |
+| 🔁 **Paylaş ve yedekle** | Bulmacaları .nono dosyası olarak paylaş/içe aktar; ilerlemeyi tek dosyaya yedekle. |
 
 <table>
   <tr>
@@ -95,6 +98,7 @@ Satır ve sütun başındaki sayılar, o çizgide art arda boyanacak hücre grup
 | Sol tık / sürükle | Hücre boyama |
 | Sağ tık / `X` | Boş hücre işaretleme |
 | `B` | Boya aracına geçme |
+| `1`–`9` | Renkli bulmacada renk seçme |
 | `F` / `R` | Tahtayı sığdırma / okunabilir yakınlaştırma |
 | `F11` | Tahta tam ekranı |
 | `Boşluk` + sürükle | Tahtayı kaydırma |
