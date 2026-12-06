@@ -3,7 +3,7 @@
 import sqlite3
 from collections.abc import Callable
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 class UnsupportedDatabaseVersion(ValueError):
@@ -154,6 +154,18 @@ def _upgrade_to_v8(connection: sqlite3.Connection) -> None:
     )""")
 
 
+def _upgrade_to_v9(connection: sqlite3.Connection) -> None:
+    connection.execute("""CREATE TABLE best_times (
+        puzzle_id TEXT PRIMARY KEY,
+        elapsed_ms INTEGER NOT NULL CHECK (elapsed_ms >= 0),
+        achieved_at TEXT NOT NULL
+    )""")
+    connection.execute("""
+        INSERT INTO best_times SELECT puzzle_id, elapsed_ms, saved_at
+        FROM progress WHERE completed = 1
+    """)
+
+
 MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _upgrade_to_v1,
     2: _upgrade_to_v2,
@@ -163,6 +175,7 @@ MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {
     6: _upgrade_to_v6,
     7: _upgrade_to_v7,
     8: _upgrade_to_v8,
+    9: _upgrade_to_v9,
 }
 
 

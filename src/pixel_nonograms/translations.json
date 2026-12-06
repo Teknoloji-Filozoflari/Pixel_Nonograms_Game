@@ -2272,5 +2272,173 @@
     "Color de relleno {0}",
     "Цвет заливки {0}",
     "Fill colour {0}"
+  ],
+  "Günün bulmacası": [
+    "Günün tapmacası",
+    "Puzle del día",
+    "Головоломка дня",
+    "Puzzle of the day"
+  ],
+  "🔥 {0} günlük seri": [
+    "🔥 {0} günlük seriya",
+    "🔥 Racha de {0} días",
+    "🔥 Серия: {0} дн.",
+    "🔥 {0}-day streak"
+  ],
+  "Yeni rekor!": [
+    "Yeni rekord!",
+    "¡Nuevo récord!",
+    "Новый рекорд!",
+    "New record!"
+  ],
+  "En iyi: {0}": [
+    "Ən yaxşı: {0}",
+    "Mejor: {0}",
+    "Лучшее: {0}",
+    "Best: {0}"
+  ],
+  "10 renkli bulmaca tamamla": [
+    "10 rəngli tapmaca tamamla",
+    "Completa 10 puzles de color",
+    "Решите 10 цветных головоломок",
+    "Complete 10 color puzzles"
+  ],
+  "50 renkli bulmaca tamamla": [
+    "50 rəngli tapmaca tamamla",
+    "Completa 50 puzles de color",
+    "Решите 50 цветных головоломок",
+    "Complete 50 color puzzles"
+  ],
+  "200 renkli bulmaca tamamla": [
+    "200 rəngli tapmaca tamamla",
+    "Completa 200 puzles de color",
+    "Решите 200 цветных головоломок",
+    "Complete 200 color puzzles"
+  ],
+  "{0} farklı bulmaca tamamla": [
+    "{0} fərqli tapmaca tamamla",
+    "Completa {0} puzles distintos",
+    "Решите {0} разных головоломок",
+    "Complete {0} different puzzles"
+  ],
+  "{0} albümünü tamamla": [
+    "{0} albomunu tamamla",
+    "Completa el álbum {0}",
+    "Завершите альбом «{0}»",
+    "Complete the {0} album"
+  ],
+  "Palet Ustası": [
+    "Palitra Ustası",
+    "Maestro de paleta",
+    "Мастер палитры",
+    "Palette Master"
+  ],
+  "Piksel Avcısı": [
+    "Piksel Ovçusu",
+    "Cazador de píxeles",
+    "Охотник за пикселями",
+    "Pixel Hunter"
+  ],
+  "Tuval Ustası": [
+    "Kətan Ustası",
+    "Maestro del lienzo",
+    "Мастер холста",
+    "Canvas Master"
+  ],
+  "Gökkuşağı": [
+    "Göy qurşağı",
+    "Arcoíris",
+    "Радуга",
+    "Rainbow"
+  ],
+  "Galeri Sahibi": [
+    "Qalereya Sahibi",
+    "Dueño de galería",
+    "Владелец галереи",
+    "Gallery Owner"
+  ],
+  "Renk Efsanesi": [
+    "Rəng Əfsanəsi",
+    "Leyenda del color",
+    "Легенда цвета",
+    "Color Legend"
+  ],
+  "Mozaik Bilgesi": [
+    "Mozaika Müdriki",
+    "Sabio del mosaico",
+    "Мудрец мозаики",
+    "Mosaic Sage"
+  ],
+  "Nonogram Ustası": [
+    "Nonoqram Ustası",
+    "Maestro nonograma",
+    "Мастер нонограмм",
+    "Nonogram Master"
+  ],
+  "Efsane Koleksiyoncu": [
+    "Əfsanəvi Kolleksiyaçı",
+    "Coleccionista legendario",
+    "Легендарный коллекционер",
+    "Legendary Collector"
+  ],
+  "Çırak": [
+    "Şagird",
+    "Aprendiz",
+    "Ученик",
+    "Apprentice"
+  ],
+  "Klasik Ressam": [
+    "Klassik Rəssam",
+    "Pintor clásico",
+    "Классический художник",
+    "Classic Painter"
+  ],
+  "Mimar": [
+    "Memar",
+    "Arquitecto",
+    "Архитектор",
+    "Architect"
+  ],
+  "Kule Bekçisi": [
+    "Qüllə Keşikçisi",
+    "Guardián de torres",
+    "Страж башен",
+    "Tower Keeper"
+  ],
+  "Ormancı": [
+    "Meşəbəyi",
+    "Guardabosques",
+    "Лесник",
+    "Forester"
+  ],
+  "Bahçıvan": [
+    "Bağban",
+    "Jardinero",
+    "Садовник",
+    "Gardener"
+  ],
+  "Kaptan": [
+    "Kapitan",
+    "Capitán",
+    "Капитан",
+    "Captain"
+  ],
+  "Kelebek Avcısı": [
+    "Kəpənək Ovçusu",
+    "Cazamariposas",
+    "Ловец бабочек",
+    "Butterfly Catcher"
+  ],
+  "Geometri Ustası": [
+    "Həndəsə Ustası",
+    "Maestro de geometría",
+    "Мастер геометрии",
+    "Geometry Master"
+  ],
+  "Küratör": [
+    "Kurator",
+    "Curador",
+    "Куратор",
+    "Curator"
   ]
 }

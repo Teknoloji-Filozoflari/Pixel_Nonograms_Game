@@ -659,6 +659,9 @@ class GameScreen(QWidget):
             )
             completed_before = database is not None and self.session.puzzle.id in database.completion_history()
             milestones_before = database.milestone_ids() if database is not None else frozenset()
+            self._previous_best_ms = (
+                database.best_time_ms(self.session.puzzle.id) if database is not None else None
+            )
             saved = self.save_now()
             if saved and self.inventory is not None:
                 self._refresh_inventory()
@@ -705,6 +708,14 @@ class GameScreen(QWidget):
         set_theme_style(title, "font-size: 17px; font-weight: 600;")
         layout.addWidget(title)
         details = [f"Süre: {format_duration(self.session.elapsed_time)}"]
+        database = self.save_manager.database if self.save_manager is not None else None
+        best_ms = database.best_time_ms(self.session.puzzle.id) if saved and database else None
+        previous = getattr(self, "_previous_best_ms", None)
+        self.new_record = best_ms is not None and previous is not None and best_ms < previous
+        if self.new_record:
+            details.append("Yeni rekor!")
+        elif best_ms is not None:
+            details.append(f"En iyi: {format_duration(best_ms / 1000)}")
         if self.album_progress is not None:
             try:
                 album, done, total = self.album_progress()
