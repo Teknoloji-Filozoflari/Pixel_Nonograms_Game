@@ -2164,5 +2164,59 @@
     "Favoritos",
     "Избранное",
     "Favorites"
+  ],
+  "Devam et": [
+    "Davam et",
+    "Continuar",
+    "Продолжить",
+    "Continue"
+  ],
+  "Albümler": [
+    "Albomlar",
+    "Álbumes",
+    "Альбомы",
+    "Albums"
+  ],
+  "Galeriye dön": [
+    "Qalereyaya qayıt",
+    "Volver a la galería",
+    "Назад в галерею",
+    "Back to gallery"
+  ],
+  "Tüm bulmacalar": [
+    "Bütün tapmacalar",
+    "Todos los puzles",
+    "Все головоломки",
+    "All puzzles"
+  ],
+  "Sergim": [
+    "Sərgim",
+    "Mi galería",
+    "Моя выставка",
+    "My gallery"
+  ],
+  "Tamamlanan": [
+    "Tamamlanan",
+    "Completados",
+    "Решённые",
+    "Completed"
+  ],
+  "İlk Adımlar": [
+    "İlk Addımlar",
+    "Primeros pasos",
+    "Первые шаги",
+    "First Steps"
+  ],
+  "Klasikler": [
+    "Klassiklər",
+    "Clásicos",
+    "Классика",
+    "Classics"
+  ],
+  "Kendi Bulmacalarım": [
+    "Öz tapmacalarım",
+    "Mis puzles",
+    "Мои головоломки",
+    "My Puzzles"
   ]
 }

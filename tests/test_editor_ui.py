@@ -99,7 +99,8 @@ def test_editor_save_feedback_and_library_play(app, tmp_path):
     assert directory.joinpath(f"{puzzle.id}.nono").exists()
     screen.back_button.click()
     assert window.editor_screen is None
-    assert any(card.entry.puzzle.id == puzzle.id for card in window.collection.cards)
+    window.collection.open_album("mine")
+    assert window.collection.card_for(puzzle.id) is not None
     window.open_puzzle(puzzle.id)
     assert window.game_screen.session.puzzle.id == puzzle.id
     window.game_screen.back_button.click()

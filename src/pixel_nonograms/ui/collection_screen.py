@@ -2,8 +2,8 @@
 
 from dataclasses import replace
 
-from PySide6.QtCore import QSettings, QSize, Qt, Signal
-from PySide6.QtGui import QPainter
+from PySide6.QtCore import QRectF, QSettings, QSize, Qt, Signal
+from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
@@ -13,12 +13,15 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QStackedWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
+from pixel_nonograms.core import Puzzle
 from pixel_nonograms.i18n import tr
+from pixel_nonograms.services.albums import ALBUM_IDS, ALBUMS, album_for, album_title
 from pixel_nonograms.services.inventory import ITEM_NAMES
 from pixel_nonograms.services.puzzle_library import (
     DIFFICULTY_LABELS,
@@ -36,12 +39,15 @@ from .theme import (
     apply_theme,
     paint_wallpaper,
     set_theme_style,
+    theme_color,
     theme_for,
 )
+from .tool_icons import tool_icon
 
 LIBRARY_CATEGORIES = (
-    "Tümü", "Devam eden", "Favoriler", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
+    "Tümü", "Devam eden", "Favoriler", "Tamamlanan", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
 )
+CONTINUE_LIMIT = 6
 # Cards are built in pages while the player scrolls; building all 1,000 at once froze the UI.
 CARD_BATCH = 48
 
@@ -173,6 +179,167 @@ class PuzzleCard(QFrame):
         self.favorite_changed.emit(self.entry.puzzle.id, checked)
 
 
+class AlbumCover(QWidget):
+    """Sticker-album cover: completed pictures fill slots, empty slots stay outlined."""
+
+    SLOTS = 4
+
+    def __init__(self, completed: tuple[Puzzle, ...], parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setFixedHeight(132)
+        self.pictures = tuple(
+            PuzzlePreview(puzzle, revealed=True).image for puzzle in completed[: self.SLOTS]
+        )
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        outer = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        painter.setPen(QPen(theme_color(self, "border"), 1.2))
+        painter.setBrush(theme_color(self, "well"))
+        painter.drawRoundedRect(outer, 9, 9)
+        gap = 8.0
+        side = min((outer.width() - gap * 5) / 4, outer.height() - gap * 2)
+        left = outer.center().x() - (side * 4 + gap * 3) / 2
+        top = outer.center().y() - side / 2
+        for index in range(self.SLOTS):
+            slot = QRectF(left + index * (side + gap), top, side, side)
+            if index < len(self.pictures):
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(theme_color(self, "board"))
+                painter.drawRoundedRect(slot, 5, 5)
+                image = self.pictures[index]
+                scale = (side - 8) / max(image.width(), image.height())
+                width, height = image.width() * scale, image.height() * scale
+                target = QRectF(
+                    slot.center().x() - width / 2, slot.center().y() - height / 2, width, height
+                )
+                painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
+                painter.drawImage(target, image)
+            else:
+                pen = QPen(theme_color(self, "border"), 1.4, Qt.PenStyle.DashLine)
+                painter.setPen(pen)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(slot.adjusted(1, 1, -1, -1), 5, 5)
+        painter.end()
+
+
+class AlbumCard(QFrame):
+    """Clickable album tile with cover, title, palette dots and completion count."""
+
+    open_requested = Signal(object)
+
+    def __init__(
+        self,
+        album_id: str | None,
+        title: str,
+        entries: tuple[PuzzleEntry, ...],
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.album_id = album_id
+        self.setObjectName("album_card")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedHeight(236)
+        set_theme_style(self, """
+            QFrame#album_card { background: $panel; border: 1px solid $border;
+                border-radius: 12px; }
+            QFrame#album_card:hover { border-color: $teal; }
+            QFrame#album_card QLabel { border: none; background: transparent; color: $text; }
+        """)
+        completed = tuple(e for e in entries if e.status is PuzzleStatus.COMPLETED)
+        self.completed_count = len(completed)
+        self.total = len(entries)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(6)
+        self.cover = AlbumCover(tuple(e.puzzle for e in completed), self)
+        layout.addWidget(self.cover)
+        self.title_label = QLabel(tr(title))
+        set_theme_style(self.title_label, "font-size: 15px; font-weight: 700;")
+        layout.addWidget(self.title_label)
+        row = QHBoxLayout()
+        self.count_label = QLabel(f"{self.completed_count} / {self.total}")
+        set_theme_style(self.count_label, "color: $muted; font-weight: 600;")
+        row.addWidget(self.count_label)
+        row.addStretch(1)
+        colors: list[str] = []
+        for entry in entries:
+            if entry.puzzle.is_colored:
+                for color in entry.puzzle.palette:
+                    if color not in colors:
+                        colors.append(color)
+            if len(colors) >= 5:
+                break
+        for color in colors[:5]:
+            dot = QLabel()
+            dot.setFixedSize(12, 12)
+            dot.setStyleSheet(f"background: {color}; border-radius: 6px;")
+            row.addWidget(dot)
+        layout.addLayout(row)
+        bar = QProgressBar()
+        bar.setRange(0, max(1, self.total))
+        bar.setValue(self.completed_count)
+        bar.setTextVisible(False)
+        bar.setFixedHeight(5)
+        set_theme_style(bar, """
+            QProgressBar { background: $well; border: none; border-radius: 3px; }
+            QProgressBar::chunk { background: $teal; border-radius: 3px; }
+        """)
+        layout.addWidget(bar)
+        self.setToolTip(tr(title))
+        self.setAccessibleName(tr(title))
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(
+            event.position().toPoint()
+        ):
+            self.open_requested.emit(self.album_id)
+        super().mouseReleaseEvent(event)
+
+
+class ContinueTile(QFrame):
+    """Large picture tile for a puzzle the player has started."""
+
+    open_requested = Signal(str)
+
+    def __init__(self, entry: PuzzleEntry, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.entry = entry
+        self.setObjectName("continue_tile")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedSize(150, 190)
+        set_theme_style(self, """
+            QFrame#continue_tile { background: $panel; border: 1px solid $border;
+                border-radius: 12px; }
+            QFrame#continue_tile:hover { border-color: $teal; }
+            QFrame#continue_tile QLabel { border: none; background: transparent; color: $text; }
+        """)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setSpacing(5)
+        self.preview = PuzzlePreview(entry.puzzle, self, cells=entry.preview_cells)
+        self.preview.setFixedSize(128, 128)
+        layout.addWidget(self.preview, 0, Qt.AlignmentFlag.AlignHCenter)
+        title = QLabel(tr(entry.puzzle.title))
+        title.setToolTip(tr(entry.puzzle.title))
+        set_theme_style(title, "font-weight: 600;")
+        title.setMaximumWidth(128)
+        layout.addWidget(title)
+        percent = QLabel(f"{round(entry.progress)}%")
+        set_theme_style(percent, "color: $teal; font-weight: 700;")
+        layout.addWidget(percent)
+        self.setToolTip(tr(entry.puzzle.title))
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(
+            event.position().toPoint()
+        ):
+            self.open_requested.emit(self.entry.puzzle.id)
+        super().mouseReleaseEvent(event)
+
+
 class CollectionScreen(QWidget):
     puzzle_requested = Signal(str)
     editor_requested = Signal()
@@ -204,6 +371,7 @@ class CollectionScreen(QWidget):
         self._card_cache: dict[str, PuzzleCard] = {}
         self._columns = 0
         self._empty_label: QLabel | None = None
+        self._last_view: tuple[str | None, str] | None = None
         self.setObjectName("collection_screen")
         set_theme_style(
             self,
@@ -250,7 +418,6 @@ class CollectionScreen(QWidget):
         heading.addLayout(brand, 1)
         self.language_picker = LanguagePicker(self, self.set_language)
         heading.addWidget(self.language_picker)
-        from .tool_icons import tool_icon
 
         self.settings_button = QPushButton()
         self.settings_button.setIcon(tool_icon("settings"))
@@ -279,6 +446,31 @@ class CollectionScreen(QWidget):
         self.missions_button.clicked.connect(self.open_progression)
         progression_row.addWidget(self.missions_button)
         root.addLayout(progression_row)
+        self.pages = QStackedWidget()
+        root.addWidget(self.pages, 1)
+        self.album_id: str | None = None
+        self.album_cards: list[AlbumCard] = []
+        self._album_grid_columns = 0
+        self.continue_tiles: list[ContinueTile] = []
+        self.home_page = self._build_home_page()
+        self.pages.addWidget(self.home_page)
+        self.browse_page = QWidget()
+        browse = QVBoxLayout(self.browse_page)
+        browse.setContentsMargins(0, 0, 0, 0)
+        browse.setSpacing(12)
+        browse_header = QHBoxLayout()
+        self.gallery_button = QPushButton()
+        self.gallery_button.setIcon(tool_icon("back"))
+        self.gallery_button.setIconSize(QSize(20, 20))
+        self.gallery_button.setFixedSize(40, 40)
+        self.gallery_button.setToolTip(tr("Galeriye dön"))
+        self.gallery_button.setAccessibleName(tr("Galeriye dön"))
+        self.gallery_button.clicked.connect(self.show_gallery)
+        browse_header.addWidget(self.gallery_button)
+        self.album_title_label = QLabel()
+        set_theme_style(self.album_title_label, "font-size: 20px; font-weight: 800; color: $accent;")
+        browse_header.addWidget(self.album_title_label, 1)
+        browse.addLayout(browse_header)
         category_bar = QFrame()
         category_bar.setObjectName("category_bar")
         set_theme_style(category_bar, """
@@ -293,7 +485,7 @@ class CollectionScreen(QWidget):
         category_row = QHBoxLayout(category_bar)
         category_row.setContentsMargins(6, 6, 6, 6)
         category_row.setSpacing(5)
-        root.addWidget(category_bar)
+        browse.addWidget(category_bar)
         group = QButtonGroup(self)
         group.setExclusive(True)
         self.category_buttons: dict[str, QPushButton] = {}
@@ -311,7 +503,7 @@ class CollectionScreen(QWidget):
 
         self.count_label = QLabel()
         set_theme_style(self.count_label, "color: $muted; font-weight: 600;")
-        root.addWidget(self.count_label)
+        browse.addWidget(self.count_label)
         scroll = QScrollArea()
         self.scroll_area = scroll
         scroll.setWidgetResizable(True)
@@ -324,9 +516,106 @@ class CollectionScreen(QWidget):
         self.card_layout.setContentsMargins(0, 0, 0, 0)
         self.card_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         scroll.setWidget(self.card_container)
-        root.addWidget(scroll, 1)
+        browse.addWidget(scroll, 1)
+        self.pages.addWidget(self.browse_page)
         self.refresh()
         apply_theme(self, "night")
+
+    def _build_home_page(self) -> QWidget:
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        content = QWidget()
+        content.setObjectName("card_container")
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
+        self.continue_heading = QLabel(tr("Devam et"))
+        set_theme_style(self.continue_heading, "font-size: 17px; font-weight: 800;")
+        layout.addWidget(self.continue_heading)
+        self.continue_row = QHBoxLayout()
+        self.continue_row.setSpacing(12)
+        self.continue_row.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        layout.addLayout(self.continue_row)
+        albums_heading = QLabel(tr("Albümler"))
+        set_theme_style(albums_heading, "font-size: 17px; font-weight: 800;")
+        layout.addWidget(albums_heading)
+        self.album_grid = QGridLayout()
+        self.album_grid.setSpacing(12)
+        layout.addLayout(self.album_grid)
+        layout.addStretch(1)
+        scroll.setWidget(content)
+        return scroll
+
+    def _album_columns(self) -> int:
+        return max(2, min(5, (self.width() - 48) // 260))
+
+    def show_gallery(self) -> None:
+        self.album_id = None
+        self.pages.setCurrentWidget(self.home_page)
+        self.refresh()
+
+    def open_album(self, album_id: str | None, category: str = "Tümü") -> None:
+        """Open one album, or every puzzle with None, in the browsable card grid."""
+        if album_id is not None and album_id not in ALBUM_IDS:
+            raise ValueError("Bilinmeyen albüm")
+        self.album_id = album_id
+        self.category = category
+        self.category_buttons[category].setChecked(True)
+        self.pages.setCurrentWidget(self.browse_page)
+        self.refresh()
+
+    @property
+    def browsing(self) -> bool:
+        return self.pages.currentWidget() is self.browse_page
+
+    def _album_title_text(self) -> str:
+        if self.album_id is None:
+            return "Sergim" if self.category == "Tamamlanan" else "Tüm bulmacalar"
+        return album_title(self.album_id)
+
+    def _refresh_home(self, entries: tuple[PuzzleEntry, ...]) -> None:
+        for widget in (*self.continue_tiles, *self.album_cards):
+            widget.setParent(None)
+            widget.deleteLater()
+        started = sorted(
+            (e for e in entries if e.status is PuzzleStatus.IN_PROGRESS),
+            key=lambda e: -(e.last_played.timestamp() if e.last_played else 0),
+        )[:CONTINUE_LIMIT]
+        self.continue_tiles = []
+        for entry in started:
+            tile = ContinueTile(entry)
+            tile.open_requested.connect(self.puzzle_requested)
+            self.continue_row.addWidget(tile)
+            self.continue_tiles.append(tile)
+        self.continue_heading.setVisible(bool(started))
+        grouped: dict[str, list[PuzzleEntry]] = {album.id: [] for album in ALBUMS}
+        for entry in entries:
+            grouped[album_for(entry.puzzle)].append(entry)
+        size_key = lambda e: (e.puzzle.width * e.puzzle.height, e.puzzle.title.casefold())  # noqa: E731
+        cards = [
+            AlbumCard(None, "Tüm bulmacalar", tuple(sorted(entries, key=size_key)))
+        ]
+        completed = tuple(e for e in entries if e.status is PuzzleStatus.COMPLETED)
+        if completed:
+            gallery = AlbumCard(None, "Sergim", completed)
+            gallery.setProperty("my_gallery", True)
+            cards.append(gallery)
+        for album in ALBUMS:
+            members = tuple(sorted(grouped[album.id], key=size_key))
+            if members:
+                cards.append(AlbumCard(album.id, album.title, members))
+        self.album_cards = cards
+        columns = self._album_grid_columns = self._album_columns()
+        for index, card in enumerate(cards):
+            if card.property("my_gallery"):
+                card.open_requested.connect(lambda _id: self.open_album(None, "Tamamlanan"))
+            else:
+                card.open_requested.connect(self.open_album)
+            self.album_grid.addWidget(card, index // columns, index % columns)
+            apply_theme(card, theme_for(self).name)
+        for tile in self.continue_tiles:
+            apply_theme(tile, theme_for(self).name)
 
     def open_progression(self) -> None:
         dialog = ProgressionDialog(self.library.database, self)
@@ -351,6 +640,7 @@ class CollectionScreen(QWidget):
             raise ValueError("Bilinmeyen kategori")
         self.category = category
         self.category_buttons[category].setChecked(True)
+        self.pages.setCurrentWidget(self.browse_page)
         self.refresh()
 
     def refresh(self, *_args) -> None:
@@ -360,7 +650,9 @@ class CollectionScreen(QWidget):
             summary = progression_summary(self.library.database)
             self.progression_label.setText(tr(summary.split("\n")[0]))
             self.progression_label.setToolTip(tr(summary))
-            self.visible_entries = self.library.filter_entries(entries, PuzzleQuery(category=self.category))
+            self.visible_entries = self.library.filter_entries(
+                entries, PuzzleQuery(category=self.category, album=self.album_id)
+            )
         except Exception as exc:
             load_error = True
             entries = ()
@@ -368,6 +660,10 @@ class CollectionScreen(QWidget):
             self.count_label.setText(tr(f"Kütüphane yüklenemedi: {exc}"))
         else:
             self.count_label.setText(tr(f"{len(self.visible_entries)} bulmaca"))
+        self.album_title_label.setText(tr(self._album_title_text()))
+        if not self.browsing:
+            self._refresh_home(entries)
+            return
         # Cards whose entry is unchanged are reused; changed or removed puzzles are rebuilt.
         current = {entry.puzzle.id: entry for entry in entries}
         for puzzle_id, card in list(self._card_cache.items()):
@@ -386,8 +682,20 @@ class CollectionScreen(QWidget):
             self._empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             self.card_layout.addWidget(self._empty_label, 0, 0, 1, 3)
             return
+        view = (self.album_id, self.category)
+        position = self.scroll_area.verticalScrollBar().value()
         self._load_more_cards()
-        self.scroll_area.verticalScrollBar().setValue(0)
+        if view != self._last_view:
+            self._last_view = view
+            self.scroll_area.verticalScrollBar().setValue(0)
+        else:
+            # Returning from a puzzle keeps the player's place in the album.
+            while (
+                len(self.cards) < len(self.visible_entries)
+                and self.card_container.sizeHint().height() < position + self.height()
+            ):
+                self._load_more_cards()
+            self.scroll_area.verticalScrollBar().setValue(position)
 
     def card_for(self, puzzle_id: str) -> PuzzleCard | None:
         """Return the visible card for a puzzle, building pages up to it when needed."""
@@ -438,6 +746,11 @@ class CollectionScreen(QWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        album_columns = self._album_columns()
+        if self.album_cards and album_columns != self._album_grid_columns:
+            self._album_grid_columns = album_columns
+            for index, card in enumerate(self.album_cards):
+                self.album_grid.addWidget(card, index // album_columns, index % album_columns)
         columns = self._card_columns()
         if not self.cards or columns == self._columns:
             return

@@ -10,6 +10,8 @@ from pixel_nonograms.core import CellMark, CellState, Difficulty, Puzzle
 from pixel_nonograms.core.compact import compact_puzzle
 from pixel_nonograms.persistence import Database, SaveManager
 
+from .albums import ALBUM_IDS, album_for
+
 DIFFICULTY_LABELS = {
     Difficulty.EASY: "Kolay",
     Difficulty.MEDIUM: "Orta",
@@ -17,7 +19,8 @@ DIFFICULTY_LABELS = {
     Difficulty.EXPERT: "Uzman",
 }
 CATEGORIES = (
-    "Tümü", "Başlangıç", "Devam eden", "Favoriler", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
+    "Tümü", "Başlangıç", "Devam eden", "Favoriler", "Tamamlanan",
+    "Kolay", "Orta", "Zor", "Uzman", "Renkli",
 )
 _DIFFICULTY_ORDER = {
     Difficulty.EASY: 0,
@@ -51,6 +54,7 @@ class PuzzleQuery:
     status: PuzzleStatus | None = None
     favorites_only: bool = False
     sort: PuzzleSort = PuzzleSort.SIZE
+    album: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,6 +179,8 @@ class PuzzleLibrary:
             raise ValueError("Geçersiz kütüphane sorgusu")
         if query.color_mode not in {"all", "color", "mono"}:
             raise ValueError("Geçersiz renk filtresi")
+        if query.album is not None and query.album not in ALBUM_IDS:
+            raise ValueError("Bilinmeyen albüm")
         entries = [entry for entry in entries if _matches(entry, query)]
         return tuple(sorted(entries, key=lambda entry: _sort_key(entry, query.sort)))
 
@@ -206,6 +212,10 @@ def _matches(entry: PuzzleEntry, query: PuzzleQuery) -> bool:
     if query.category == "Devam eden" and entry.status is not PuzzleStatus.IN_PROGRESS:
         return False
     if query.category == "Favoriler" and not entry.favorite:
+        return False
+    if query.category == "Tamamlanan" and entry.status is not PuzzleStatus.COMPLETED:
+        return False
+    if query.album is not None and album_for(puzzle) != query.album:
         return False
     if (
         query.category in {"Kolay", "Orta", "Zor", "Uzman"}
