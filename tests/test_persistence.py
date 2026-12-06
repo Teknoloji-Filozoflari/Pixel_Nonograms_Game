@@ -7,7 +7,7 @@ import pytest
 
 from pixel_nonograms.core import CellMark, CellState, Difficulty, GameSession, Puzzle
 from pixel_nonograms.persistence import Database, SaveManager, migrations
-from pixel_nonograms.persistence.migrations import UnsupportedDatabaseVersion
+from pixel_nonograms.persistence.migrations import SCHEMA_VERSION, UnsupportedDatabaseVersion
 
 
 def puzzle_for(solution, *, puzzle_id="save-test", palette=("#112233",)):
@@ -29,7 +29,7 @@ def test_database_initial_migration_and_reopen(tmp_path):
     path = tmp_path / "nested" / "progress.sqlite3"
     database = Database(path)
     assert path.is_file()
-    assert database.connection.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert database.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 9
     columns = {
         row[1] for row in database.connection.execute("PRAGMA table_info(progress)").fetchall()
     }
@@ -52,7 +52,7 @@ def test_database_initial_migration_and_reopen(tmp_path):
     )
     database.close()
     reopened = Database(path)
-    assert reopened.connection.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert reopened.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 9
     reopened.close()
 
 
@@ -71,7 +71,7 @@ def test_v1_database_upgrades_with_backup_and_favorites_persist(tmp_path):
     connection.commit()
     connection.close()
     database = Database(path)
-    assert database.connection.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert database.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 9
     assert database.load_progress("legacy").elapsed_ms == 25
     backups = list(tmp_path.glob("v1.sqlite3.v1.*.bak"))
     assert len(backups) == 1
@@ -100,7 +100,7 @@ def test_v2_database_upgrades_inventory_without_losing_favorites(tmp_path):
     connection.commit()
     connection.close()
     database = Database(path)
-    assert database.connection.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert database.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 9
     assert database.favorite_ids() == frozenset({"saved"})
     assert database.connection.execute("SELECT count(*) FROM inventory").fetchone()[0] == 0
     assert len(list(tmp_path.glob("v2.sqlite3.v2.*.bak"))) == 1

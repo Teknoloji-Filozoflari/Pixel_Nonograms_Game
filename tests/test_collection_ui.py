@@ -351,3 +351,38 @@ def test_next_puzzle_stays_in_same_album(app, tmp_path):
     assert album_for(library.get(window._next_puzzle_id(first.id))) == album_for(first)
     window.close()
     database.close()
+
+
+def test_album_rows_do_not_overlap_after_rebuild(app, tmp_path):
+    database, manager, library = build_library(tmp_path)
+    settings = QSettings(str(tmp_path / "rows.ini"), QSettings.Format.IniFormat)
+    window = MainWindow(library, manager, settings=settings)
+    window.resize(1400, 950)
+    window.show()
+    app.processEvents()
+    screen = window.collection
+    window.set_language("en")
+    window.set_language("tr")
+    screen.refresh()
+    app.processEvents()
+    tops = sorted({card.geometry().y() for card in screen.album_cards})
+    assert len(tops) > 1
+    height = screen.album_cards[0].height()
+    assert all(b - a >= height for a, b in zip(tops, tops[1:]))
+    window.close()
+    database.close()
+
+
+def test_gallery_shows_daily_puzzle(app, tmp_path):
+    from datetime import date
+
+    from pixel_nonograms.services.daily import daily_puzzle_id
+
+    database, manager, library = build_library(tmp_path)
+    screen = CollectionScreen(library)
+    expected = daily_puzzle_id(library.puzzles, date.today())
+    assert screen.daily_tile is not None
+    assert screen.daily_tile.entry.puzzle.id == expected
+    assert screen.streak_label.text() == ""
+    screen.close()
+    database.close()

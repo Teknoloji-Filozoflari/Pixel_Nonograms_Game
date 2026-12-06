@@ -8,7 +8,9 @@ from PySide6.QtWidgets import (
     QLabel,
     QProgressBar,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
+    QWidget,
 )
 
 from pixel_nonograms.core import HelperItemId
@@ -43,7 +45,8 @@ class ProgressionDialog(QDialog):
         super().__init__(parent)
         self.database = database
         self.setWindowTitle(tr('Görevler ve rozetler'))
-        self.setMinimumWidth(420)
+        self.setMinimumWidth(460)
+        self.resize(480, 640)
         layout = QVBoxLayout(self)
         intro = QLabel(tr('Süre sınırı yok. Her farklı bulmaca bir yıldız kazandırır.\nYardım kullanmak görevleri engellemez.'))
         intro.setWordWrap(True)
@@ -51,6 +54,14 @@ class ProgressionDialog(QDialog):
         history = database.completion_history()
         unlocked = database.milestone_ids()
         self.bars = {}
+        outer = layout
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setMinimumHeight(360)
+        missions_widget = QWidget()
+        layout = QVBoxLayout(missions_widget)
+        scroll.setWidget(missions_widget)
+        outer.addWidget(scroll, 1)
         for mission in MISSIONS:
             label = QLabel(tr(f'{mission.title} → {mission.badge} rozeti'
                            + (' · Açıldı' if mission.id in unlocked else '')))
@@ -65,6 +76,7 @@ class ProgressionDialog(QDialog):
             bar.setFormat('%v / %m')
             layout.addWidget(bar)
             self.bars[mission.id] = bar
+        layout = outer
         starter = QLabel(tr('Başlangıç üçlüsü: İlk Adım, Elmas ve Kalp.\nRozetler yalnızca profil görünümünü değiştirir.'))
         starter.setWordWrap(True)
         layout.addWidget(starter)

@@ -1,4 +1,4 @@
-﻿"""Permanent, optional milestones; IDs and starter membership are stable."""
+"""Permanent, optional milestones; IDs and starter membership are stable."""
 from dataclasses import dataclass
 
 STARTER_IDS = frozenset({'ilk-adim-01', 'demo-elmas-01', 'kalp-10-01'})
@@ -19,7 +19,35 @@ MISSIONS = (
     Mission('color', 'Bir renkli bulmaca tamamla', 1, 'color', 'Renk Ustası'),
     Mission('starter', 'Başlangıç üçlüsünü tamamla', 3, 'starter', 'Koleksiyoncu'),
     Mission('ten', '10 farklı bulmaca tamamla', 10, 'total', 'Mozaik Ustası'),
+    Mission('color10', '10 renkli bulmaca tamamla', 10, 'color', 'Palet Ustası'),
+    Mission('twentyfive', '25 farklı bulmaca tamamla', 25, 'total', 'Piksel Avcısı'),
+    Mission('fifty', '50 farklı bulmaca tamamla', 50, 'total', 'Tuval Ustası'),
+    Mission('color50', '50 renkli bulmaca tamamla', 50, 'color', 'Gökkuşağı'),
+    Mission('hundred', '100 farklı bulmaca tamamla', 100, 'total', 'Galeri Sahibi'),
+    Mission('color200', '200 renkli bulmaca tamamla', 200, 'color', 'Renk Efsanesi'),
+    Mission('twofifty', '250 farklı bulmaca tamamla', 250, 'total', 'Mozaik Bilgesi'),
+    Mission('fivehundred', '500 farklı bulmaca tamamla', 500, 'total', 'Nonogram Ustası'),
+    Mission('thousand', '1000 farklı bulmaca tamamla', 1000, 'total', 'Efsane Koleksiyoncu'),
+    # Album missions: targets are the packaged album sizes (checked by tests).
+    Mission('album_starter', 'İlk Adımlar albümünü tamamla', 5, 'album:starter', 'Çırak'),
+    Mission('album_classics', 'Klasikler albümünü tamamla', 79, 'album:classics', 'Klasik Ressam'),
+    Mission('album_houses', 'Sokak Evleri albümünü tamamla', 145, 'album:houses', 'Mimar'),
+    Mission('album_towers', 'Kuleler albümünü tamamla', 133, 'album:towers', 'Kule Bekçisi'),
+    Mission('album_forest', 'Orman Silüeti albümünü tamamla', 126, 'album:forest', 'Ormancı'),
+    Mission('album_flowers', 'Çiçek Saksısı albümünü tamamla', 99, 'album:flowers', 'Bahçıvan'),
+    Mission('album_boats', 'Yelkenli Tekne albümünü tamamla', 96, 'album:boats', 'Kaptan'),
+    Mission('album_wings', 'Kanat Deseni albümünü tamamla', 86, 'album:wings', 'Kelebek Avcısı'),
+    Mission('album_garden', 'Geometrik Bahçe albümünü tamamla', 99, 'album:garden', 'Geometri Ustası'),
+    Mission('album_gallery', 'Piksel Galerisi albümünü tamamla', 132, 'album:gallery', 'Küratör'),
 )
+
+# Album id -> ids of its puzzles; filled by the puzzle library at start-up.
+ALBUM_MEMBERS: dict[str, frozenset[str]] = {}
+
+
+def register_album_members(members: dict[str, frozenset[str]]) -> None:
+    ALBUM_MEMBERS.clear()
+    ALBUM_MEMBERS.update(members)
 
 
 def mission_count(mission: Mission, completions: dict[str, bool]) -> int:
@@ -27,6 +55,8 @@ def mission_count(mission: Mission, completions: dict[str, bool]) -> int:
         count = sum(completions.values())
     elif mission.kind == 'starter':
         count = len(STARTER_IDS.intersection(completions))
+    elif mission.kind.startswith('album:'):
+        count = len(ALBUM_MEMBERS.get(mission.kind[6:], frozenset()).intersection(completions))
     else:
         count = len(completions)
     return min(count, mission.target)
@@ -39,4 +69,19 @@ MISSION_REWARDS = {
     "color": (("analysis_lens", 2), ("row_scanner", 2)),
     "starter": (("logic_hint", 4), ("analysis_lens", 2)),
     "ten": (("logic_hint", 5), ("row_scanner", 2), ("analysis_lens", 2), ("second_look", 1)),
+    "color10": (("analysis_lens", 3), ("row_scanner", 2)),
+    "twentyfive": (("logic_hint", 5), ("error_check", 2), ("row_scanner", 2)),
+    "fifty": (("logic_hint", 6), ("error_check", 3), ("second_look", 1)),
+    "color50": (("analysis_lens", 5), ("second_look", 2)),
+    "hundred": (("logic_hint", 8), ("error_check", 4), ("second_look", 2)),
+    "color200": (("analysis_lens", 8), ("second_look", 3)),
+    "twofifty": (("logic_hint", 10), ("error_check", 5), ("second_look", 3)),
+    "fivehundred": (("logic_hint", 12), ("error_check", 6), ("second_look", 4)),
+    "thousand": (("logic_hint", 20), ("error_check", 10), ("second_look", 5)),
+    "album_starter": (("logic_hint", 2), ("row_scanner", 1)),
+    "album_classics": (("logic_hint", 6), ("analysis_lens", 3), ("second_look", 2)),
+    **{
+        f"album_{name}": (("logic_hint", 6), ("error_check", 3), ("second_look", 2))
+        for name in ("houses", "towers", "forest", "flowers", "boats", "wings", "garden", "gallery")
+    },
 }

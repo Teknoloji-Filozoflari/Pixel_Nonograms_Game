@@ -192,6 +192,12 @@ class Database:
                     "ON CONFLICT(puzzle_id) DO UPDATE SET colored = MAX(colored, excluded.colored)",
                     (record.puzzle_id, int(colored), record.saved_at),
                 )
+                self.connection.execute(
+                    "INSERT INTO best_times VALUES (?, ?, ?) ON CONFLICT(puzzle_id) DO UPDATE SET "
+                    "elapsed_ms = excluded.elapsed_ms, achieved_at = excluded.achieved_at "
+                    "WHERE excluded.elapsed_ms < best_times.elapsed_ms",
+                    (record.puzzle_id, record.elapsed_ms, record.saved_at),
+                )
                 self._award_milestones()
             if record.completed and reward_item_id is not None:
                 claimed = self.connection.execute(
@@ -210,6 +216,22 @@ class Database:
         return {row[0]: bool(row[1]) for row in self.connection.execute(
             "SELECT puzzle_id, colored FROM completions"
         )}
+
+    def best_time_ms(self, puzzle_id: str) -> int | None:
+        row = self.connection.execute(
+            "SELECT elapsed_ms FROM best_times WHERE puzzle_id = ?", (puzzle_id,)
+        ).fetchone()
+        return None if row is None else int(row[0])
+
+    def completion_dates(self) -> tuple[str, ...]:
+        return tuple(row[0] for row in self.connection.execute(
+            "SELECT completed_at FROM completions"
+        ))
+
+    def refresh_milestones(self) -> None:
+        """Re-check missions, e.g. after album membership becomes known."""
+        with self.connection:
+            self._award_milestones()
 
     def milestone_ids(self) -> frozenset[str]:
         return frozenset(row[0] for row in self.connection.execute(

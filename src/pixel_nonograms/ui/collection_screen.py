@@ -1,6 +1,7 @@
 """Offline puzzle browser with filters, sorting, and favorite cards."""
 
 from dataclasses import replace
+from datetime import date
 
 from PySide6.QtCore import QRectF, QSettings, QSize, Qt, Signal
 from PySide6.QtGui import QPainter, QPen
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
 from pixel_nonograms.core import Puzzle
 from pixel_nonograms.i18n import tr
 from pixel_nonograms.services.albums import ALBUM_IDS, ALBUMS, album_for, album_title
+from pixel_nonograms.services.daily import completion_streak, daily_puzzle_id
 from pixel_nonograms.services.inventory import ITEM_NAMES
 from pixel_nonograms.services.puzzle_library import (
     DIFFICULTY_LABELS,
@@ -327,7 +329,9 @@ class ContinueTile(QFrame):
         set_theme_style(title, "font-weight: 600;")
         title.setMaximumWidth(128)
         layout.addWidget(title)
-        percent = QLabel(f"{round(entry.progress)}%")
+        percent = QLabel(
+            "✓" if entry.status is PuzzleStatus.COMPLETED else f"{round(entry.progress)}%"
+        )
         set_theme_style(percent, "color: $teal; font-weight: 700;")
         layout.addWidget(percent)
         self.setToolTip(tr(entry.puzzle.title))
@@ -530,13 +534,36 @@ class CollectionScreen(QWidget):
         layout = QVBoxLayout(content)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
+        self._home_content = content
+        # Daily puzzle and the continue row share one line, like a picture app's front page.
+        top_row = QHBoxLayout()
+        top_row.setSpacing(28)
+        daily_section = QVBoxLayout()
+        daily_header = QHBoxLayout()
+        daily_heading = QLabel(tr("Günün bulmacası"))
+        set_theme_style(daily_heading, "font-size: 17px; font-weight: 800;")
+        daily_header.addWidget(daily_heading)
+        self.streak_label = QLabel()
+        set_theme_style(self.streak_label, "color: $accent; font-weight: 700;")
+        daily_header.addWidget(self.streak_label)
+        daily_header.addStretch(1)
+        daily_section.addLayout(daily_header)
+        self.daily_row = QHBoxLayout()
+        self.daily_row.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        daily_section.addLayout(self.daily_row)
+        self.daily_tile: ContinueTile | None = None
+        top_row.addLayout(daily_section)
+        continue_section = QVBoxLayout()
         self.continue_heading = QLabel(tr("Devam et"))
         set_theme_style(self.continue_heading, "font-size: 17px; font-weight: 800;")
-        layout.addWidget(self.continue_heading)
+        continue_section.addWidget(self.continue_heading)
         self.continue_row = QHBoxLayout()
         self.continue_row.setSpacing(12)
         self.continue_row.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        layout.addLayout(self.continue_row)
+        continue_section.addLayout(self.continue_row)
+        top_row.addLayout(continue_section)
+        top_row.addStretch(1)
+        layout.addLayout(top_row)
         albums_heading = QLabel(tr("Albümler"))
         set_theme_style(albums_heading, "font-size: 17px; font-weight: 800;")
         layout.addWidget(albums_heading)
@@ -578,6 +605,23 @@ class CollectionScreen(QWidget):
         for widget in (*self.continue_tiles, *self.album_cards):
             widget.setParent(None)
             widget.deleteLater()
+        if self.daily_tile is not None:
+            self.daily_tile.setParent(None)
+            self.daily_tile.deleteLater()
+            self.daily_tile = None
+        today = date.today()
+        daily_id = daily_puzzle_id(tuple(e.puzzle for e in entries), today)
+        daily = next((e for e in entries if e.puzzle.id == daily_id), None)
+        if daily is not None:
+            self.daily_tile = ContinueTile(daily)
+            self.daily_tile.open_requested.connect(self.puzzle_requested)
+            self.daily_row.addWidget(self.daily_tile)
+            apply_theme(self.daily_tile, theme_for(self).name)
+        try:
+            streak = completion_streak(self.library.database.completion_dates(), today)
+        except Exception:
+            streak = 0
+        self.streak_label.setText(tr(f"🔥 {streak} günlük seri") if streak else "")
         started = sorted(
             (e for e in entries if e.status is PuzzleStatus.IN_PROGRESS),
             key=lambda e: -(e.last_played.timestamp() if e.last_played else 0),
@@ -616,6 +660,14 @@ class CollectionScreen(QWidget):
             apply_theme(card, theme_for(self).name)
         for tile in self.continue_tiles:
             apply_theme(tile, theme_for(self).name)
+        # New cards are shown only later by Qt, so the scroll area could keep an old
+        # height and squeeze album rows together; show them now and pin the height.
+        for widget in (*self.album_cards, *self.continue_tiles, self.daily_tile):
+            if widget is not None:
+                widget.show()
+        home_layout = self._home_content.layout()
+        home_layout.activate()
+        self._home_content.setMinimumHeight(home_layout.minimumSize().height())
 
     def open_progression(self) -> None:
         dialog = ProgressionDialog(self.library.database, self)

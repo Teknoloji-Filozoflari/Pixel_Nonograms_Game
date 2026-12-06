@@ -8,6 +8,7 @@ from pathlib import Path
 
 from pixel_nonograms.core import CellMark, CellState, Difficulty, Puzzle
 from pixel_nonograms.core.compact import compact_puzzle
+from pixel_nonograms.core.progression import register_album_members
 from pixel_nonograms.persistence import Database, SaveManager
 
 from .albums import ALBUM_IDS, album_for
@@ -83,6 +84,8 @@ class PuzzleLibrary:
         self._puzzles = {puzzle.id: puzzle for puzzle in puzzles}
         self.save_manager = save_manager
         self.database = database
+        self._register_albums()
+        database.refresh_milestones()
         database.grant_missing_puzzle_rewards(puzzles)
         history = database.completion_history()
         for puzzle in puzzles:
@@ -93,6 +96,12 @@ class PuzzleLibrary:
                     continue
                 if saved is not None and saved.completed:
                     database.mark_completed_color(puzzle.id)
+
+    def _register_albums(self) -> None:
+        members: dict[str, set[str]] = {}
+        for puzzle in self._puzzles.values():
+            members.setdefault(album_for(puzzle), set()).add(puzzle.id)
+        register_album_members({album: frozenset(ids) for album, ids in members.items()})
 
     @property
     def puzzles(self) -> tuple[Puzzle, ...]:
@@ -108,6 +117,7 @@ class PuzzleLibrary:
             raise ValueError("Bulmaca kimliği zaten kütüphanede")
         self.save_manager.register_original(puzzle)
         self._puzzles[puzzle.id] = compact_puzzle(puzzle)[0]
+        self._register_albums()
 
     def set_favorite(self, puzzle_id: str, favorite: bool) -> None:
         self.get(puzzle_id)
