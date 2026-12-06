@@ -1,4 +1,4 @@
-﻿# Geliştirme devir notu — 28 Eylül 2026
+# Geliştirme devir notu — 28 Eylül 2026
 
 ## Ürün yönü
 
@@ -176,10 +176,21 @@ AUR, Snap Store ve resmî Nixpkgs yayını yoktur. Snap devel/strict ve yerel
 --dangerous kurulumu kullanır; kayıtları SNAP_USER_COMMON altında ayrıdır.
 AppImage/DEB glibc 2.36+, Fedora 43 RPM glibc 2.42+ hedefler.
 Gerçek Pardus, NixOS masaüstü ve ARM64 testi yapılmadı.
-Proje kod lisansı depoda belirtilmemiştir; yeni lisans seçilmedi. RPM bunu
-LicenseRef-Unknown, Nix unfree olarak korur; flake yalnız bu pakete izin verir.
+Proje sonradan GPL-3.0-or-later lisansına alındı; RPM ve Nix paketleri bunu
+kullanır (önceki LicenseRef-Unknown/unfree notu geçersizdir).
 Üçüncü taraf lisansları paketlerde saklanır.
 
 ### Sonraki faz
 
 Kullanıcının sonraki isteği.
+
+
+## Kütüphane hızlandırma — 6 Aralık 2026
+
+Kütüphane kartları 48'lik sayfalar hâlinde, kaydırdıkça oluşturulur; değişmeyen
+kartlar yeniden kullanılır. Favori tıklaması yalnız o kartı günceller. Pencere
+boyutu değişince kartlar sadece sütun sayısı değiştiğinde yeniden yerleşir.
+Ölçüm (1.000 bulmaca, ekransız Qt): ana pencere 7,3 sn → 0,4 sn, yenileme
+5 sn → 0,02 sn. Yeni sekmeler: Devam eden, Favoriler.
+Yol haritası (Pixel Color düzeni): galeri/albümler, numaralı palet çubuğu,
+bitiş şovu, kademeli görevler ve albüm ödülleri.

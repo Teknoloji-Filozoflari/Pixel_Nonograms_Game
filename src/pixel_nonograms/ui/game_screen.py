@@ -237,7 +237,7 @@ class GameScreen(QWidget):
             action = font_menu.addAction(tr(label))
             action.setCheckable(True)
             action.setChecked(size == self.board.clue_font_size)
-            font_group.addAction(tr(action))
+            font_group.addAction(action)
             action.triggered.connect(
                 lambda checked=False, value=size: self._set_board_view("clue_font_size", value)
             )

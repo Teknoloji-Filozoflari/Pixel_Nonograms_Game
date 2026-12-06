@@ -16,7 +16,9 @@ DIFFICULTY_LABELS = {
     Difficulty.HARD: "Zor",
     Difficulty.EXPERT: "Uzman",
 }
-CATEGORIES = ("Tümü", "Başlangıç", "Kolay", "Orta", "Zor", "Uzman", "Renkli")
+CATEGORIES = (
+    "Tümü", "Başlangıç", "Devam eden", "Favoriler", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
+)
 _DIFFICULTY_ORDER = {
     Difficulty.EASY: 0,
     Difficulty.MEDIUM: 1,
@@ -200,6 +202,10 @@ def _matches(entry: PuzzleEntry, query: PuzzleQuery) -> bool:
     if query.category == "Başlangıç" and "başlangıç" not in puzzle.tags:
         return False
     if query.category == "Renkli" and not puzzle.is_colored:
+        return False
+    if query.category == "Devam eden" and entry.status is not PuzzleStatus.IN_PROGRESS:
+        return False
+    if query.category == "Favoriler" and not entry.favorite:
         return False
     if (
         query.category in {"Kolay", "Orta", "Zor", "Uzman"}

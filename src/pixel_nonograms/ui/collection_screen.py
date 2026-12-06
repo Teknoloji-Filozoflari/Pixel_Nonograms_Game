@@ -1,5 +1,7 @@
 """Offline puzzle browser with filters, sorting, and favorite cards."""
 
+from dataclasses import replace
+
 from PySide6.QtCore import QSettings, QSize, Qt, Signal
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (
@@ -36,6 +38,12 @@ from .theme import (
     set_theme_style,
     theme_for,
 )
+
+LIBRARY_CATEGORIES = (
+    "Tümü", "Devam eden", "Favoriler", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
+)
+# Cards are built in pages while the player scrolls; building all 1,000 at once froze the UI.
+CARD_BATCH = 48
 
 
 class PuzzleCard(QFrame):
@@ -193,6 +201,9 @@ class CollectionScreen(QWidget):
         self.setProperty("theme_name", "night")
         self.visible_entries: tuple[PuzzleEntry, ...] = ()
         self.cards: list[PuzzleCard] = []
+        self._card_cache: dict[str, PuzzleCard] = {}
+        self._columns = 0
+        self._empty_label: QLabel | None = None
         self.setObjectName("collection_screen")
         set_theme_style(
             self,
@@ -287,7 +298,7 @@ class CollectionScreen(QWidget):
         group.setExclusive(True)
         self.category_buttons: dict[str, QPushButton] = {}
         self.category = "Tümü"
-        for category in ("Tümü", "Kolay", "Orta", "Zor", "Uzman", "Renkli"):
+        for category in LIBRARY_CATEGORIES:
             button = QPushButton(tr(category))
             button.setCheckable(True)
             button.setChecked(category == self.category)
@@ -302,7 +313,9 @@ class CollectionScreen(QWidget):
         set_theme_style(self.count_label, "color: $muted; font-weight: 600;")
         root.addWidget(self.count_label)
         scroll = QScrollArea()
+        self.scroll_area = scroll
         scroll.setWidgetResizable(True)
+        scroll.verticalScrollBar().valueChanged.connect(self._maybe_load_more)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.card_container = QWidget()
         self.card_container.setObjectName("card_container")
@@ -350,38 +363,87 @@ class CollectionScreen(QWidget):
             self.visible_entries = self.library.filter_entries(entries, PuzzleQuery(category=self.category))
         except Exception as exc:
             load_error = True
+            entries = ()
             self.visible_entries = ()
             self.count_label.setText(tr(f"Kütüphane yüklenemedi: {exc}"))
         else:
             self.count_label.setText(tr(f"{len(self.visible_entries)} bulmaca"))
-        while self.card_layout.count():
-            item = self.card_layout.takeAt(0)
-            widget = item.widget()
-            if widget is not None:
-                widget.setParent(None)
-                widget.deleteLater()
+        # Cards whose entry is unchanged are reused; changed or removed puzzles are rebuilt.
+        current = {entry.puzzle.id: entry for entry in entries}
+        for puzzle_id, card in list(self._card_cache.items()):
+            if current.get(puzzle_id) != card.entry:
+                self._discard_card(puzzle_id)
+        self._clear_layout()
         self.cards = []
-        for index, entry in enumerate(self.visible_entries):
-            card = PuzzleCard(entry, self)
-            card.open_requested.connect(self.puzzle_requested)
-            card.favorite_changed.connect(self._set_favorite)
-            self.card_layout.addWidget(card, index // self._card_columns(), index % self._card_columns())
-            self.cards.append(card)
+        self._columns = self._card_columns()
+        if self._empty_label is not None:
+            self._empty_label.deleteLater()
+            self._empty_label = None
         if not self.visible_entries:
-            empty = QLabel(
+            self._empty_label = QLabel(
                 tr("Kütüphane yüklenemedi." if load_error else "Bu filtrelere uygun bulmaca yok.")
             )
-            empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.card_layout.addWidget(empty, 0, 0, 1, 3)
+            self._empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.card_layout.addWidget(self._empty_label, 0, 0, 1, 3)
+            return
+        self._load_more_cards()
+        self.scroll_area.verticalScrollBar().setValue(0)
+
+    def card_for(self, puzzle_id: str) -> PuzzleCard | None:
+        """Return the visible card for a puzzle, building pages up to it when needed."""
+        index = next(
+            (i for i, entry in enumerate(self.visible_entries) if entry.puzzle.id == puzzle_id),
+            None,
+        )
+        if index is None:
+            return None
+        while len(self.cards) <= index:
+            self._load_more_cards()
+        return self.cards[index]
+
+    def _load_more_cards(self) -> None:
+        start = len(self.cards)
+        for index, entry in enumerate(
+            self.visible_entries[start : start + CARD_BATCH], start
+        ):
+            card = self._card_cache.get(entry.puzzle.id)
+            if card is None:
+                card = PuzzleCard(entry, self.card_container)
+                card.open_requested.connect(self.puzzle_requested)
+                card.favorite_changed.connect(self._set_favorite)
+                self._card_cache[entry.puzzle.id] = card
+            self.card_layout.addWidget(card, index // self._columns, index % self._columns)
+            card.show()
+            self.cards.append(card)
+
+    def _maybe_load_more(self, value: int) -> None:
+        bar = self.scroll_area.verticalScrollBar()
+        if len(self.cards) < len(self.visible_entries) and value >= bar.maximum() - 600:
+            self._load_more_cards()
+
+    def _clear_layout(self) -> None:
+        while self.card_layout.count():
+            widget = self.card_layout.takeAt(0).widget()
+            if widget is not None:
+                widget.hide()
+
+    def _discard_card(self, puzzle_id: str) -> None:
+        card = self._card_cache.pop(puzzle_id)
+        self.card_layout.removeWidget(card)
+        card.setParent(None)
+        card.deleteLater()
 
     def _card_columns(self):
         return max(2, min(8, (self.width() - 64) // 205))
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if hasattr(self, "cards"):
-            for index, card in enumerate(self.cards):
-                self.card_layout.addWidget(card, index // self._card_columns(), index % self._card_columns())
+        columns = self._card_columns()
+        if not self.cards or columns == self._columns:
+            return
+        self._columns = columns
+        for index, card in enumerate(self.cards):
+            self.card_layout.addWidget(card, index // columns, index % columns)
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -394,5 +456,9 @@ class CollectionScreen(QWidget):
         except Exception as exc:
             self.refresh()
             self.count_label.setText(tr(f"Favori kaydedilemedi: {exc}"))
-        else:
+            return
+        card = self._card_cache.get(puzzle_id)
+        if card is not None:
+            card.entry = replace(card.entry, favorite=favorite)
+        if self.category == "Favoriler":
             self.refresh()

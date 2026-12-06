@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication
 from pixel_nonograms.core import CellState, GameSession
 from pixel_nonograms.persistence import Database, SaveManager
 from pixel_nonograms.services import PuzzleLibrary, PuzzleStatus, built_in_puzzles
-from pixel_nonograms.ui.collection_screen import CollectionScreen
+from pixel_nonograms.ui.collection_screen import CARD_BATCH, CollectionScreen
 from pixel_nonograms.ui.main_window import MainWindow
 from pixel_nonograms.ui.theme import BOARD, PuzzlePreview, theme_color
 
@@ -46,7 +46,9 @@ def test_library_has_only_four_filters_and_reads_entries_once(app, tmp_path, mon
     monkeypatch.setattr(library, "entries", entries)
     screen = CollectionScreen(library)
     assert calls == 1
-    assert tuple(screen.category_buttons) == ("Tümü", "Kolay", "Orta", "Zor", "Uzman", "Renkli")
+    assert tuple(screen.category_buttons) == (
+        "Tümü", "Devam eden", "Favoriler", "Kolay", "Orta", "Zor", "Uzman", "Renkli"
+    )
     for obsolete in ("show_names_checkbox", "size_combo", "color_combo", "status_combo",
                      "difficulty_combo", "collection_combo", "sort_combo", "album_button"):
         assert not hasattr(screen, obsolete)
@@ -55,10 +57,21 @@ def test_library_has_only_four_filters_and_reads_entries_once(app, tmp_path, mon
     screen.category_buttons["Uzman"].click()
     assert all(e.puzzle.difficulty.value == "expert" for e in screen.visible_entries)
     screen.category_buttons["Tümü"].click()
-    assert len(screen.cards) == len(library.puzzles)
+    assert len(screen.visible_entries) == len(library.puzzles)
+    assert len(screen.cards) == CARD_BATCH
     assert all(c.title_label.text() == c.entry.puzzle.title for c in screen.cards)
-    screen.cards[0].favorite_button.click()
-    assert database.favorite_ids()
+    last = screen.visible_entries[-1].puzzle.id
+    assert screen.card_for(last).entry.puzzle.id == last
+    assert len(screen.cards) == len(library.puzzles)
+    first_card = screen.cards[0]
+    calls_before = calls
+    first_card.favorite_button.click()
+    assert database.favorite_ids() == {first_card.entry.puzzle.id}
+    assert calls == calls_before  # a favorite toggle no longer reloads the library
+    assert screen.cards[0] is first_card
+    screen.category_buttons["Favoriler"].click()
+    assert [c.entry.puzzle.id for c in screen.cards] == [first_card.entry.puzzle.id]
+    assert screen.cards[0] is first_card
     screen.close()
     database.close()
 
@@ -237,4 +250,31 @@ def test_no_next_when_catalog_completed_and_reveal_animation(app, tmp_path):
     screen.completion_dialog.accept()
     screen.close()
     window.close()
+    database.close()
+
+
+def test_in_progress_category_lists_only_started_puzzles(app, tmp_path):
+    database, manager, library = build_library(tmp_path)
+    puzzle = library.get("ilk-adim-01")
+    session = GameSession(puzzle)
+    session.fill_cell(2, 0)
+    manager.save(session)
+    screen = CollectionScreen(library)
+    screen.select_category("Devam eden")
+    assert [c.entry.puzzle.id for c in screen.cards] == [puzzle.id]
+    screen.close()
+    database.close()
+
+
+def test_refresh_reuses_unchanged_cards(app, tmp_path):
+    database, manager, library = build_library(tmp_path)
+    screen = CollectionScreen(library)
+    before = list(screen.cards)
+    session = GameSession(before[0].entry.puzzle)
+    session.fill_cell(0, 0)
+    manager.save(session)
+    screen.refresh()
+    assert screen.cards[0] is not before[0]
+    assert screen.cards[1:] == before[1:]
+    screen.close()
     database.close()
