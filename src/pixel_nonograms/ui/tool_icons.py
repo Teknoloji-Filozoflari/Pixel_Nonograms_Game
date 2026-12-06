@@ -3,7 +3,7 @@
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 
-from .theme import THEMES, Theme
+from .theme import THEMES, Theme, current_theme_name
 
 
 def tool_icon(name: str, theme: Theme | None = None) -> QIcon:
@@ -11,7 +11,7 @@ def tool_icon(name: str, theme: Theme | None = None) -> QIcon:
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    theme = theme or THEMES["night"]
+    theme = theme or THEMES[current_theme_name()]
     ink = QColor(theme.colors["text"])
     accent = QColor(theme.colors["accent"])
     painter.setPen(
