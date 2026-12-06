@@ -2152,5 +2152,17 @@
     "Rueda: zoom · Espacio + arrastrar: mover · Clic derecho: X",
     "Колесо: масштаб · Пробел + перетаскивание: перемещение · Правая кнопка: X",
     "Mouse wheel: zoom · Space + drag: pan · Right-click: X"
+  ],
+  "Devam eden": [
+    "Davam edən",
+    "En curso",
+    "Начатые",
+    "In progress"
+  ],
+  "Favoriler": [
+    "Sevimlilər",
+    "Favoritos",
+    "Избранное",
+    "Favorites"
   ]
 }
