@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pixel_nonograms.core import CellMark, CellState, Difficulty, Puzzle
 from pixel_nonograms.core.compact import compact_puzzle
-from pixel_nonograms.core.progression import register_album_members
+from pixel_nonograms.core.progression import register_album_members, register_puzzle_facts
 from pixel_nonograms.persistence import Database, SaveManager
 
 from .albums import ALBUM_IDS, album_for
@@ -102,6 +102,9 @@ class PuzzleLibrary:
         for puzzle in self._puzzles.values():
             members.setdefault(album_for(puzzle), set()).add(puzzle.id)
         register_album_members({album: frozenset(ids) for album, ids in members.items()})
+        register_puzzle_facts({
+            puzzle.id: (puzzle.difficulty.value, puzzle.width) for puzzle in self._puzzles.values()
+        })
 
     def refresh_after_restore(self) -> None:
         """Re-apply start-up checks after progress was replaced from a backup."""
