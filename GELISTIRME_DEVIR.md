@@ -194,3 +194,12 @@ boyutu değişince kartlar sadece sütun sayısı değiştiğinde yeniden yerle�
 5 sn → 0,02 sn. Yeni sekmeler: Devam eden, Favoriler.
 Yol haritası (Pixel Color düzeni): galeri/albümler, numaralı palet çubuğu,
 bitiş şovu, kademeli görevler ve albüm ödülleri.
+
+## Pixel Color düzeni — 6 Aralık 2026
+
+Yığılmış PR'lar (#1 → #5) sırayla birleştirilmeli:
+- #2 Galeri ana ekranı ve albümler (`services/albums.py`; üyelik sabit kimliklerden).
+- #3 Numaralı palet çubuğu (`ui/palette_bar.py`), bitiş animasyonu ve PNG (`ui/reveal.py`).
+- #4 Kademeli/albüm görevleri, şema v9 `best_times`, günün bulmacası ve seri (`services/daily.py`).
+- #5 .nono paylaş/içe aktar, ilerleme yedeği/geri yükleme, "Cevabı gör".
+Sonraki: Windows paketi, içerik yenileme (916 üretilmiş çizim), görünüm seçenekleri.

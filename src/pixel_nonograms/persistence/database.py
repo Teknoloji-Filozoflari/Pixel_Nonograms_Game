@@ -217,6 +217,38 @@ class Database:
             "SELECT puzzle_id, colored FROM completions"
         )}
 
+    def backup_to(self, path: str | Path) -> None:
+        """Copy all progress, rewards and settings stored in SQLite to one file."""
+        path = Path(path)
+        if path.resolve() == self.path.resolve():
+            raise ValueError("Yedek, kullanılan kayıt dosyasının üzerine yazılamaz")
+        path.unlink(missing_ok=True)
+        with sqlite3.connect(path) as target:
+            self.connection.backup(target)
+        target.close()
+
+    def restore_from(self, path: str | Path) -> None:
+        """Replace current progress with a backup made by this game (any older schema)."""
+        path = Path(path)
+        if not path.is_file():
+            raise ValueError("Yedek dosyası bulunamadı")
+        source = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            version = source.execute("PRAGMA user_version").fetchone()[0]
+            tables = {row[0] for row in source.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+            if not 1 <= version <= SCHEMA_VERSION or "progress" not in tables:
+                raise ValueError("Bu dosya Piksel Nonogram yedeği değil")
+            source.backup(self.connection)
+        except sqlite3.DatabaseError as exc:
+            raise ValueError("Bu dosya Piksel Nonogram yedeği değil") from exc
+        finally:
+            source.close()
+        migrate(self.connection)
+        with self.connection:
+            self._award_milestones()
+
     def best_time_ms(self, puzzle_id: str) -> int | None:
         row = self.connection.execute(
             "SELECT elapsed_ms FROM best_times WHERE puzzle_id = ?", (puzzle_id,)

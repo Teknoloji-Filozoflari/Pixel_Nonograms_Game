@@ -80,3 +80,35 @@ def load_user_puzzles(
         seen.add(puzzle.id)
         puzzles.append(puzzle)
     return tuple(puzzles), tuple(errors)
+
+
+def import_puzzle_file(
+    source: str | Path,
+    directory: str | Path,
+    *,
+    existing_ids: frozenset[str] = frozenset(),
+    timeout_seconds: float = 5.0,
+    node_limit: int = 100_000,
+) -> Puzzle:
+    """Copy a shared .nono file into the player's folder after checking it is solvable."""
+    puzzle = read_puzzle(source)
+    if puzzle.id in existing_ids:
+        raise ValueError("Bu bulmaca zaten kütüphanede")
+    result = validate_unique_solution(
+        compact_puzzle(puzzle)[0], timeout_seconds=timeout_seconds, node_limit=node_limit
+    )
+    if result.status is not SolveStatus.SOLVED:
+        raise ValueError("Bulmacanın tek bir çözümü yok")
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    write_puzzle(puzzle, directory / f"{puzzle.id}.nono")
+    return puzzle
+
+
+def export_puzzle_file(puzzle: Puzzle, destination: str | Path) -> Path:
+    """Write a puzzle to a .nono file that another player can import."""
+    destination = Path(destination)
+    if destination.suffix.lower() != ".nono":
+        destination = destination.with_name(destination.name + ".nono")
+    write_puzzle(puzzle, destination, overwrite=True)
+    return destination

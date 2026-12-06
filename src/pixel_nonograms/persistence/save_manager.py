@@ -85,6 +85,10 @@ class SaveManager:
     def register_original(self, puzzle: Puzzle) -> None:
         self._originals[puzzle.id] = puzzle
 
+    def original(self, puzzle_id: str) -> Puzzle | None:
+        """The puzzle as shipped or written, before empty lines were compacted."""
+        return self._originals.get(puzzle_id)
+
     def save(self, session: GameSession, *, consume_item_id: HelperItemId | None = None) -> bool:
         """Save committed state; defer a snapshot while a drag is in progress."""
         if type(session) is not GameSession:
