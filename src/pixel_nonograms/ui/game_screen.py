@@ -1,13 +1,14 @@
 """Playable board and compact tool strip."""
 
-from PySide6.QtCore import QPropertyAnimation, QSettings, QSize, Qt, QTimer, Signal
+from pathlib import Path
+
+from PySide6.QtCore import QSettings, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QActionGroup, QColor, QIcon, QKeySequence, QPainter, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
     QDialog,
     QFrame,
-    QGraphicsOpacityEffect,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -31,9 +32,10 @@ from pixel_nonograms.solver import HintPlan
 from .floating_board import BoardDragHandle, FloatingBoardStage
 from .inventory_toolbar import InventoryToolbar
 from .language_picker import LanguagePicker
+from .palette_bar import PaletteBar, format_duration
 from .progression import mission_reward_text, progression_summary
+from .reveal import REVEAL_DURATION_MS, RevealPicture, export_picture
 from .theme import (
-    PuzzlePreview,
     apply_theme,
     paint_wallpaper,
     set_theme_style,
@@ -69,6 +71,8 @@ class GameScreen(QWidget):
         self._last_completion = session.completed
         self.completion_dialog: QDialog | None = None
         self.has_next_puzzle = False
+        # Optional callable returning (album title, completed, total) for the completion card.
+        self.album_progress = None
         self._show_back_button = show_back_button
         self.board_fullscreen_dialog = None
         self.settings = (
@@ -253,6 +257,9 @@ class GameScreen(QWidget):
         self.board_stage.attach(self.board_shell, self.board)
         self.board_drag_handle.dragged.connect(self.board_stage.drag_by)
         self.board.session_changed.connect(self._refresh_status)
+        self.board.session_changed.connect(
+            lambda: self.palette_bar.update_counts(self.session.cells)
+        )
         self.board.session_changed.connect(self._on_session_changed)
         self.clue_focus_label = QLabel(tr("Aktif hücrenin satır ve sütun ipuçları burada görünür."))
         set_theme_style(
@@ -340,28 +347,14 @@ class GameScreen(QWidget):
         if len(session.puzzle.palette) == 1:
             self.color_picker.hide()
         tools.addWidget(self.color_picker)
-        self.color_buttons = {}
+        self.palette_bar = PaletteBar(session.puzzle, lambda: self.session.elapsed_time)
+        self.palette_bar.color_selected.connect(
+            lambda value: self.color_picker.setCurrentIndex(value - 1)
+        )
+        self.palette_bar.update_counts(session.cells)
+        self.color_buttons = dict(self.palette_bar.buttons) if session.puzzle.is_colored else {}
         if session.puzzle.is_colored:
             self.color_picker.hide()
-            color_group = QButtonGroup(self)
-            for index, color in enumerate(session.puzzle.palette, 1):
-                button = QPushButton(tr(str(index)))
-                button.setFixedSize(32, 32)
-                button.setCheckable(True)
-                button.setChecked(index == 1)
-                button.setToolTip(tr(f"Renk {index} · {color}"))
-                button.setAccessibleName(tr(f"Doldurma rengi {index}"))
-                from .theme import contrasting_ink
-                foreground = contrasting_ink(QColor(color)).name()
-                button.setStyleSheet(
-                    f"QPushButton {{ background: {color}; color: {foreground}; padding: 0; "
-                    "border: 2px solid transparent; border-radius: 5px; }"
-                    f"QPushButton:checked {{ border: 2px solid {foreground}; }}"
-                )
-                button.clicked.connect(lambda checked=False, value=index: self.color_picker.setCurrentIndex(value - 1))
-                color_group.addButton(button)
-                tools.addWidget(button)
-                self.color_buttons[index] = button
         tools.addWidget(self._tool_separator())
 
         self.undo_button = self._tool_button(tools, "undo", "Geri al", self.board.undo)
@@ -422,12 +415,18 @@ class GameScreen(QWidget):
         if self.inventory is not None:
             root.addWidget(self.inventory_toolbar)
         root.addWidget(self.board_stage, 1)
+        root.addWidget(self.palette_bar)
 
         for sequence, handler in (
             ("Ctrl+Z", self.board.undo),
             ("Ctrl+Y", self.board.redo),
             ("Ctrl+Shift+Z", self.board.redo),
             ("F", self.board.fit_to_screen),
+            *(
+                (str(index), lambda value=index: self.color_picker.setCurrentIndex(value - 1))
+                for index in range(1, min(9, len(session.puzzle.palette)) + 1)
+                if len(session.puzzle.palette) > 1
+            ),
         ):
             shortcut = QShortcut(QKeySequence(sequence), self)
             shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -699,12 +698,23 @@ class GameScreen(QWidget):
         heading = QLabel(tr("★  Bulmaca tamamlandı!"))
         set_theme_style(heading, "font-size: 23px; font-weight: 700; color: $accent;")
         layout.addWidget(heading)
-        self.completion_preview = PuzzlePreview(self.session.puzzle, dialog, revealed=True)
-        self.completion_preview.setFixedSize(240, 240)
+        self.completion_preview = RevealPicture(self.session.puzzle, dialog)
+        self.completion_preview.setFixedSize(300, 300)
         layout.addWidget(self.completion_preview, 0, Qt.AlignmentFlag.AlignHCenter)
         title = QLabel(tr(self.session.puzzle.title))
         set_theme_style(title, "font-size: 17px; font-weight: 600;")
         layout.addWidget(title)
+        details = [f"Süre: {format_duration(self.session.elapsed_time)}"]
+        if self.album_progress is not None:
+            try:
+                album, done, total = self.album_progress()
+            except Exception:
+                pass
+            else:
+                details.append(f"{album}: {done} / {total}")
+        self.completion_details_label = QLabel(tr("   ·   ".join(details)))
+        set_theme_style(self.completion_details_label, "color: $teal; font-weight: 700;")
+        layout.addWidget(self.completion_details_label)
         reward = self.session.puzzle.reward_item_id
         if reward is None:
             reward_text = "Bu bulmacanın eşya ödülü bulunmuyor."
@@ -744,6 +754,10 @@ class GameScreen(QWidget):
             back.clicked.connect(dialog.accept)
             back.clicked.connect(self.return_to_library)
             actions.addWidget(back)
+        self.export_button = QPushButton(tr("Resmi kaydet"))
+        self.export_button.setToolTip(tr("Tamamlanan resmi PNG olarak kaydet"))
+        self.export_button.clicked.connect(self._export_picture)
+        actions.addWidget(self.export_button)
         self.next_button = QPushButton(tr("Sonraki bulmaca"))
         self.next_button.setVisible(self.has_next_puzzle)
         self.next_button.clicked.connect(self._request_next)
@@ -755,15 +769,24 @@ class GameScreen(QWidget):
         apply_theme(dialog, theme_for(self).name)
         dialog.open()
         self.reveal_animation = None
+        self.palette_bar.stop_timer()
         if not self.settings.value("appearance/reduce_motion", False, type=bool):
-            effect = QGraphicsOpacityEffect(self.completion_preview)
-            self.completion_preview.setGraphicsEffect(effect)
-            self.reveal_animation = QPropertyAnimation(effect, b"opacity", dialog)
-            self.reveal_animation.setDuration(450)
-            self.reveal_animation.setStartValue(0.0)
-            self.reveal_animation.setEndValue(1.0)
+            self.reveal_animation = self.completion_preview.play(REVEAL_DURATION_MS)
             dialog.finished.connect(self.reveal_animation.stop)
-            self.reveal_animation.start()
+
+    def _export_picture(self) -> None:
+        from PySide6.QtWidgets import QFileDialog
+
+        default = Path.home() / f"{self.session.puzzle.title.split(' · ')[0]}.png"
+        path, _ = QFileDialog.getSaveFileName(
+            self.completion_dialog or self, tr("Resmi kaydet"), str(default), "PNG (*.png)"
+        )
+        if not path:
+            return
+        if not path.lower().endswith(".png"):
+            path += ".png"
+        if not export_picture(self.session.puzzle, path):
+            QMessageBox.warning(self, tr("Resmi kaydet"), tr("Resim kaydedilemedi."))
 
     def _request_next(self) -> None:
         if self.session.completed and self.save_before_exit():
@@ -945,8 +968,7 @@ class GameScreen(QWidget):
         color = self.color_picker.itemData(index)
         if color is not None:
             self.board.set_color(color)
-            if color in self.color_buttons:
-                self.color_buttons[color].setChecked(True)
+            self.palette_bar.set_current(color)
             self._select_tool("fill")
         self.board.setFocus()
 

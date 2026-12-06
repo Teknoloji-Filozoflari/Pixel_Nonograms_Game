@@ -11,7 +11,7 @@ from pixel_nonograms.core import GameSession
 from pixel_nonograms.i18n import tr
 from pixel_nonograms.persistence import SaveManager
 from pixel_nonograms.services import InventoryService, PuzzleLibrary, PuzzleStatus
-from pixel_nonograms.services.albums import album_for
+from pixel_nonograms.services.albums import album_for, album_title
 
 from .collection_screen import CollectionScreen
 from .theme import CONTROL_STYLE, apply_theme, set_theme_style, theme_for
@@ -115,12 +115,19 @@ class MainWindow(QMainWindow):
             game.has_next_puzzle = self._next_puzzle_id(puzzle_id) is not None
         except Exception:
             game.has_next_puzzle = False
+        game.album_progress = lambda: self._album_progress(puzzle_id)
         game.next_requested.connect(self.open_next_puzzle)
         game.language_changed.connect(self.set_language)
         game.back_requested.connect(self.return_to_library)
         self.game_screen = game
         self.stack.addWidget(game)
         self.stack.setCurrentWidget(game)
+
+    def _album_progress(self, puzzle_id: str) -> tuple[str, int, int]:
+        album = album_for(self.library.get(puzzle_id))
+        members = [p.id for p in self.library.puzzles if album_for(p) == album]
+        completed = self.library.database.completion_history()
+        return tr(album_title(album)), sum(pid in completed for pid in members), len(members)
 
     def _next_puzzle_id(self, current_id: str) -> str | None:
         entries = sorted(

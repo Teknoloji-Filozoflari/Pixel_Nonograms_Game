@@ -242,6 +242,7 @@ def test_resume_collections_album_and_next_puzzle(app, tmp_path):
 
 def test_no_next_when_catalog_completed_and_reveal_animation(app, tmp_path):
     from pixel_nonograms.ui.game_screen import GameScreen
+    from pixel_nonograms.ui.reveal import REVEAL_DURATION_MS
 
     database, manager, library = build_library(tmp_path)
     settings = QSettings(str(tmp_path / "animation.ini"), QSettings.Format.IniFormat)
@@ -252,7 +253,7 @@ def test_no_next_when_catalog_completed_and_reveal_animation(app, tmp_path):
     screen = GameScreen(GameSession(first), settings=settings)
     screen._show_completion(False, False)
     assert screen.reveal_animation is not None
-    assert screen.reveal_animation.duration() == 450
+    assert screen.reveal_animation.duration() == REVEAL_DURATION_MS
     assert not screen.next_button.isVisible()
     screen.completion_dialog.accept()
     screen.close()

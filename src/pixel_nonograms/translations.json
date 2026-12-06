@@ -2218,5 +2218,59 @@
     "Mis puzles",
     "Мои головоломки",
     "My Puzzles"
+  ],
+  "Resmi kaydet": [
+    "Şəkli saxla",
+    "Guardar imagen",
+    "Сохранить картинку",
+    "Save picture"
+  ],
+  "Tamamlanan resmi PNG olarak kaydet": [
+    "Tamamlanmış şəkli PNG kimi saxla",
+    "Guardar la imagen completada como PNG",
+    "Сохранить готовую картинку в PNG",
+    "Save the finished picture as PNG"
+  ],
+  "Resim kaydedilemedi.": [
+    "Şəkil saxlanmadı.",
+    "No se pudo guardar la imagen.",
+    "Не удалось сохранить картинку.",
+    "Could not save the picture."
+  ],
+  "Süre: {0}": [
+    "Vaxt: {0}",
+    "Tiempo: {0}",
+    "Время: {0}",
+    "Time: {0}"
+  ],
+  "Oyun süresi": [
+    "Oyun vaxtı",
+    "Tiempo de juego",
+    "Время игры",
+    "Play time"
+  ],
+  "Bu renk tamam": [
+    "Bu rəng tamamdır",
+    "Color completo",
+    "Этот цвет готов",
+    "This colour is done"
+  ],
+  "Kalan hücre: {0}": [
+    "Qalan xana: {0}",
+    "Celdas restantes: {0}",
+    "Осталось клеток: {0}",
+    "Cells left: {0}"
+  ],
+  "Doldurma rengi": [
+    "Doldurma rəngi",
+    "Color de relleno",
+    "Цвет заливки",
+    "Fill colour"
+  ],
+  "Doldurma rengi {0}": [
+    "Doldurma rəngi {0}",
+    "Color de relleno {0}",
+    "Цвет заливки {0}",
+    "Fill colour {0}"
   ]
 }
