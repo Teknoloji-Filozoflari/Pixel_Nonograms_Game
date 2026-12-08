@@ -3340,5 +3340,137 @@
     "Menta",
     "Мятный",
     "Mint"
+  ],
+  "25 kolay bulmaca tamamla": [
+    "25 asan tapmaca tamamla",
+    "Completa 25 puzzles fáciles",
+    "Решите 25 лёгких головоломок",
+    "Complete 25 easy puzzles"
+  ],
+  "25 orta bulmaca tamamla": [
+    "25 orta tapmaca tamamla",
+    "Completa 25 puzzles medios",
+    "Решите 25 средних головоломок",
+    "Complete 25 medium puzzles"
+  ],
+  "10 zor bulmaca tamamla": [
+    "10 çətin tapmaca tamamla",
+    "Completa 10 puzzles difíciles",
+    "Решите 10 сложных головоломок",
+    "Complete 10 hard puzzles"
+  ],
+  "İlk uzman bulmacanı tamamla": [
+    "İlk ekspert tapmacanı tamamla",
+    "Completa tu primer puzzle experto",
+    "Решите первую экспертную головоломку",
+    "Complete your first expert puzzle"
+  ],
+  "25 uzman bulmaca tamamla": [
+    "25 ekspert tapmaca tamamla",
+    "Completa 25 puzzles expertos",
+    "Решите 25 экспертных головоломок",
+    "Complete 25 expert puzzles"
+  ],
+  "3 gün üst üste bulmaca tamamla": [
+    "3 gün ardıcıl tapmaca tamamla",
+    "Completa puzzles 3 días seguidos",
+    "Решайте головоломки 3 дня подряд",
+    "Complete puzzles 3 days in a row"
+  ],
+  "7 gün üst üste bulmaca tamamla": [
+    "7 gün ardıcıl tapmaca tamamla",
+    "Completa puzzles 7 días seguidos",
+    "Решайте головоломки 7 дней подряд",
+    "Complete puzzles 7 days in a row"
+  ],
+  "30 gün üst üste bulmaca tamamla": [
+    "30 gün ardıcıl tapmaca tamamla",
+    "Completa puzzles 30 días seguidos",
+    "Решайте головоломки 30 дней подряд",
+    "Complete puzzles 30 days in a row"
+  ],
+  "10×10 bir bulmacayı 1 dakikada bitir": [
+    "10×10 tapmacanı 1 dəqiqəyə bitir",
+    "Termina un puzzle 10×10 en 1 minuto",
+    "Решите головоломку 10×10 за 1 минуту",
+    "Finish a 10×10 puzzle in 1 minute"
+  ],
+  "20×20 bir bulmacayı 5 dakikada bitir": [
+    "20×20 tapmacanı 5 dəqiqəyə bitir",
+    "Termina un puzzle 20×20 en 5 minutos",
+    "Решите головоломку 20×20 за 5 минут",
+    "Finish a 20×20 puzzle in 5 minutes"
+  ],
+  "25×25 veya büyük bir bulmacayı 15 dakikada bitir": [
+    "25×25 və ya böyük tapmacanı 15 dəqiqəyə bitir",
+    "Termina un puzzle de 25×25 o más en 15 minutos",
+    "Решите головоломку 25×25 или больше за 15 минут",
+    "Finish a 25×25 or larger puzzle in 15 minutes"
+  ],
+  "Isınma Turu": [
+    "İstiləşmə",
+    "Calentamiento",
+    "Разминка",
+    "Warm-up"
+  ],
+  "Dengeli Çizer": [
+    "Balanslı rəssam",
+    "Trazo firme",
+    "Уверенная рука",
+    "Steady Hand"
+  ],
+  "Sabırlı Ressam": [
+    "Səbirli rəssam",
+    "Pintor paciente",
+    "Терпеливый художник",
+    "Patient Painter"
+  ],
+  "Cesur Adım": [
+    "Cəsur addım",
+    "Paso valiente",
+    "Смелый шаг",
+    "Brave Step"
+  ],
+  "Usta Mantıkçı": [
+    "Usta məntiqçi",
+    "Maestro de la lógica",
+    "Мастер логики",
+    "Logic Master"
+  ],
+  "Alışkanlık": [
+    "Vərdiş",
+    "Costumbre",
+    "Привычка",
+    "Habit"
+  ],
+  "Haftanın Yıldızı": [
+    "Həftənin ulduzu",
+    "Estrella de la semana",
+    "Звезда недели",
+    "Star of the Week"
+  ],
+  "Sadık Oyuncu": [
+    "Sadiq oyunçu",
+    "Jugador fiel",
+    "Верный игрок",
+    "Loyal Player"
+  ],
+  "Hızlı Fırça": [
+    "Cəld fırça",
+    "Pincel veloz",
+    "Быстрая кисть",
+    "Quick Brush"
+  ],
+  "Seri Ressam": [
+    "Cəld rəssam",
+    "Pintor rápido",
+    "Быстрый художник",
+    "Speedy Painter"
+  ],
+  "Yıldırım": [
+    "İldırım",
+    "Relámpago",
+    "Молния",
+    "Lightning"
   ]
 }

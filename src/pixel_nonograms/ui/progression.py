@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from pixel_nonograms.core import HelperItemId
-from pixel_nonograms.core.progression import MISSION_REWARDS, MISSIONS, mission_count
+from pixel_nonograms.core.progression import MISSION_REWARDS, MISSIONS, PlayStats, mission_count
 from pixel_nonograms.i18n import tr
 from pixel_nonograms.services.inventory import ITEM_NAMES
 
@@ -26,14 +26,20 @@ def mission_reward_text(mission_id):
                      for item, count in MISSION_REWARDS[mission_id])
 
 
+def _stats(database) -> PlayStats:
+    play_stats = getattr(database, "play_stats", None)
+    return play_stats() if play_stats is not None else PlayStats()
+
+
 def progression_summary(database) -> str:
     history = database.completion_history()
+    stats = _stats(database)
     selected = database.selected_badge()
     badge = next((m.badge for m in MISSIONS if m.id == selected), 'Rozet seçilmedi')
-    upcoming = next((m for m in MISSIONS if mission_count(m, history) < m.target), None)
+    upcoming = next((m for m in MISSIONS if mission_count(m, history, stats) < m.target), None)
     text = f'★ {len(history)} yıldız · {badge}'
     if upcoming:
-        text += f'\nSıradaki: {upcoming.title} ({mission_count(upcoming, history)}/{upcoming.target})'
+        text += f'\nSıradaki: {upcoming.title} ({mission_count(upcoming, history, stats)}/{upcoming.target})'
         text += f' → {mission_reward_text(upcoming.id)} + {upcoming.badge} rozeti'
     else:
         text += '\nTüm görevler tamamlandı!'
@@ -52,6 +58,7 @@ class ProgressionDialog(QDialog):
         intro.setWordWrap(True)
         layout.addWidget(intro)
         history = database.completion_history()
+        stats = _stats(database)
         unlocked = database.milestone_ids()
         self.bars = {}
         outer = layout
@@ -72,7 +79,7 @@ class ProgressionDialog(QDialog):
             layout.addWidget(reward_label)
             bar = QProgressBar()
             bar.setRange(0, mission.target)
-            bar.setValue(mission_count(mission, history))
+            bar.setValue(mission_count(mission, history, stats))
             bar.setFormat('%v / %m')
             layout.addWidget(bar)
             self.bars[mission.id] = bar

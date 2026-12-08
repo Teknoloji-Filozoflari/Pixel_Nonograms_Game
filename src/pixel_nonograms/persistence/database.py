@@ -6,7 +6,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from pixel_nonograms.core.items import HelperItemId
-from pixel_nonograms.core.progression import MISSION_REWARDS, MISSIONS, mission_count
+from pixel_nonograms.core.progression import (
+    MISSION_REWARDS,
+    MISSIONS,
+    PlayStats,
+    best_streak,
+    mission_count,
+)
 
 from .migrations import SCHEMA_VERSION, migrate
 
@@ -270,10 +276,19 @@ class Database:
             "SELECT mission_id FROM milestone_claims"
         ))
 
+    def play_stats(self) -> PlayStats:
+        return PlayStats(
+            best_streak=best_streak(self.completion_dates()),
+            best_times_ms={row[0]: int(row[1]) for row in self.connection.execute(
+                "SELECT puzzle_id, elapsed_ms FROM best_times"
+            )},
+        )
+
     def _award_milestones(self) -> None:
         history = self.completion_history()
+        stats = self.play_stats()
         for mission in MISSIONS:
-            if mission_count(mission, history) >= mission.target:
+            if mission_count(mission, history, stats) >= mission.target:
                 self.connection.execute(
                     "INSERT OR IGNORE INTO milestone_claims VALUES (?, ?)",
                     (mission.id, datetime.now(timezone.utc).isoformat()),
