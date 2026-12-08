@@ -1585,9 +1585,9 @@
   ],
   "Kupa": [
     "Kubok",
-    "Copa",
+    "Trofeo",
     "Кубок",
-    "Cup"
+    "Trophy"
   ],
   "Şemsiye": [
     "Çətir",
@@ -1626,8 +1626,8 @@
     "Letter"
   ],
   "Şimşek": [
-    "Şimşək",
-    "Relámpago",
+    "İldırım",
+    "Rayo",
     "Молния",
     "Lightning"
   ],
@@ -1698,7 +1698,7 @@
     "Rabbit"
   ],
   "Yengeç": [
-    "Yengəc",
+    "Xərçəng",
     "Cangrejo",
     "Краб",
     "Crab"
@@ -1710,7 +1710,7 @@
     "Turtle"
   ],
   "Yel Değirmeni": [
-    "Yel Dəyirmanı",
+    "Yel dəyirmanı",
     "Molino de viento",
     "Ветряная мельница",
     "Windmill"
@@ -1719,7 +1719,7 @@
     "Fincan",
     "Taza",
     "Чашка",
-    "Mug"
+    "Cup"
   ],
   "Dondurma": [
     "Dondurma",
@@ -1842,10 +1842,10 @@
     "Desert Road"
   ],
   "Denizaltı": [
-    "Sualtı",
+    "Sualtı qayıq",
     "Submarino",
-    "Подводный мир",
-    "Underwater"
+    "Подводная лодка",
+    "Submarine"
   ],
   "Kahve Molası": [
     "Qəhvə Fasiləsi",
@@ -1866,7 +1866,7 @@
     "Toy Shop"
   ],
   "Saat Kulesi": [
-    "Saat Qülləsi",
+    "Saat qülləsi",
     "Torre del reloj",
     "Часовая башня",
     "Clock Tower"
@@ -1956,7 +1956,7 @@
     "Stained Glass"
   ],
   "Kar Tanesi": [
-    "Qar Dənəsi",
+    "Qar dənəsi",
     "Copo de nieve",
     "Снежинка",
     "Snowflake"
@@ -2542,5 +2542,719 @@
     "No se pudo guardar el puzle",
     "Не удалось сохранить головоломку",
     "Could not save the puzzle"
+  ],
+  "Köpek": [
+    "İt",
+    "Perro",
+    "Собака",
+    "Dog"
+  ],
+  "Baykuş": [
+    "Bayquş",
+    "Búho",
+    "Сова",
+    "Owl"
+  ],
+  "Fil": [
+    "Fil",
+    "Elefante",
+    "Слон",
+    "Elephant"
+  ],
+  "Salyangoz": [
+    "İlbiz",
+    "Caracol",
+    "Улитка",
+    "Snail"
+  ],
+  "Arı": [
+    "Arı",
+    "Abeja",
+    "Пчела",
+    "Bee"
+  ],
+  "Uğur Böceği": [
+    "Parabüzən",
+    "Mariquita",
+    "Божья коровка",
+    "Ladybird"
+  ],
+  "Ördek": [
+    "Ördək",
+    "Pato",
+    "Утка",
+    "Duck"
+  ],
+  "Tavuk": [
+    "Toyuq",
+    "Gallina",
+    "Курица",
+    "Hen"
+  ],
+  "Domuz": [
+    "Donuz",
+    "Cerdo",
+    "Свинья",
+    "Pig"
+  ],
+  "Ayı": [
+    "Ayı",
+    "Oso",
+    "Медведь",
+    "Bear"
+  ],
+  "Tilki": [
+    "Tülkü",
+    "Zorro",
+    "Лиса",
+    "Fox"
+  ],
+  "Fare": [
+    "Siçan",
+    "Ratón",
+    "Мышь",
+    "Mouse"
+  ],
+  "Kurbağa": [
+    "Qurbağa",
+    "Rana",
+    "Лягушка",
+    "Frog"
+  ],
+  "Penguen": [
+    "Pinqvin",
+    "Pingüino",
+    "Пингвин",
+    "Penguin"
+  ],
+  "Zürafa": [
+    "Zürafə",
+    "Jirafa",
+    "Жираф",
+    "Giraffe"
+  ],
+  "Yılan": [
+    "İlan",
+    "Serpiente",
+    "Змея",
+    "Snake"
+  ],
+  "Balina": [
+    "Balina",
+    "Ballena",
+    "Кит",
+    "Whale"
+  ],
+  "Ahtapot": [
+    "Səkkizayaq",
+    "Pulpo",
+    "Осьминог",
+    "Octopus"
+  ],
+  "Deniz Yıldızı": [
+    "Dəniz ulduzu",
+    "Estrella de mar",
+    "Морская звезда",
+    "Starfish"
+  ],
+  "Deniz Kabuğu": [
+    "Dəniz qabığı",
+    "Concha",
+    "Ракушка",
+    "Seashell"
+  ],
+  "Köpekbalığı": [
+    "Köpək balığı",
+    "Tiburón",
+    "Акула",
+    "Shark"
+  ],
+  "Deniz Atı": [
+    "Dəniz atı",
+    "Caballito de mar",
+    "Морской конёк",
+    "Seahorse"
+  ],
+  "Yelkenli": [
+    "Yelkənli",
+    "Velero",
+    "Парусник",
+    "Sailboat"
+  ],
+  "Can Simidi": [
+    "Xilasedici dairə",
+    "Salvavidas",
+    "Спасательный круг",
+    "Lifebuoy"
+  ],
+  "Ağaç": [
+    "Ağac",
+    "Árbol",
+    "Дерево",
+    "Tree"
+  ],
+  "Çam": [
+    "Şam ağacı",
+    "Pino",
+    "Ель",
+    "Pine"
+  ],
+  "Palmiye": [
+    "Palma",
+    "Palmera",
+    "Пальма",
+    "Palm Tree"
+  ],
+  "Çiçek": [
+    "Çiçək",
+    "Flor",
+    "Цветок",
+    "Flower"
+  ],
+  "Ayçiçeği": [
+    "Günəbaxan",
+    "Girasol",
+    "Подсолнух",
+    "Sunflower"
+  ],
+  "Yaprak": [
+    "Yarpaq",
+    "Hoja",
+    "Лист",
+    "Leaf"
+  ],
+  "Dağ": [
+    "Dağ",
+    "Montaña",
+    "Гора",
+    "Mountain"
+  ],
+  "Yonca": [
+    "Yonca",
+    "Trébol",
+    "Клевер",
+    "Clover"
+  ],
+  "Gül": [
+    "Qızılgül",
+    "Rosa",
+    "Роза",
+    "Rose"
+  ],
+  "Elma Ağacı": [
+    "Alma ağacı",
+    "Manzano",
+    "Яблоня",
+    "Apple Tree"
+  ],
+  "Bulutlu Dağ": [
+    "Buludlu dağ",
+    "Montaña nublada",
+    "Гора в облаках",
+    "Cloudy Peak"
+  ],
+  "Armut": [
+    "Armud",
+    "Pera",
+    "Груша",
+    "Pear"
+  ],
+  "Kiraz": [
+    "Albalı",
+    "Cerezas",
+    "Вишня",
+    "Cherries"
+  ],
+  "Çilek": [
+    "Çiyələk",
+    "Fresa",
+    "Клубника",
+    "Strawberry"
+  ],
+  "Muz": [
+    "Banan",
+    "Plátano",
+    "Банан",
+    "Banana"
+  ],
+  "Üzüm": [
+    "Üzüm",
+    "Uvas",
+    "Виноград",
+    "Grapes"
+  ],
+  "Havuç": [
+    "Kök",
+    "Zanahoria",
+    "Морковь",
+    "Carrot"
+  ],
+  "Karpuz": [
+    "Qarpız",
+    "Sandía",
+    "Арбуз",
+    "Watermelon"
+  ],
+  "Ananas": [
+    "Ananas",
+    "Piña",
+    "Ананас",
+    "Pineapple"
+  ],
+  "Lolipop": [
+    "Lolipop",
+    "Piruleta",
+    "Леденец",
+    "Lollipop"
+  ],
+  "Simit": [
+    "Simit",
+    "Rosca turca",
+    "Симит",
+    "Simit"
+  ],
+  "Peynir": [
+    "Pendir",
+    "Queso",
+    "Сыр",
+    "Cheese"
+  ],
+  "Ekmek": [
+    "Çörək",
+    "Pan",
+    "Хлеб",
+    "Bread"
+  ],
+  "Yumurta": [
+    "Yumurta",
+    "Huevo",
+    "Яйцо",
+    "Egg"
+  ],
+  "Limon": [
+    "Limon",
+    "Limón",
+    "Лимон",
+    "Lemon"
+  ],
+  "Kupkek": [
+    "Keks",
+    "Magdalena",
+    "Капкейк",
+    "Cupcake"
+  ],
+  "Çaydanlık": [
+    "Çaydan",
+    "Tetera",
+    "Чайник",
+    "Teapot"
+  ],
+  "Lamba": [
+    "Lampa",
+    "Lámpara",
+    "Лампа",
+    "Lamp"
+  ],
+  "Sandalye": [
+    "Stul",
+    "Silla",
+    "Стул",
+    "Chair"
+  ],
+  "Makas": [
+    "Qayçı",
+    "Tijeras",
+    "Ножницы",
+    "Scissors"
+  ],
+  "Kitap": [
+    "Kitab",
+    "Libro",
+    "Книга",
+    "Book"
+  ],
+  "Çan": [
+    "Zəng",
+    "Campana",
+    "Колокол",
+    "Bell"
+  ],
+  "Gözlük": [
+    "Eynək",
+    "Gafas",
+    "Очки",
+    "Glasses"
+  ],
+  "Ampul": [
+    "Lampa",
+    "Bombilla",
+    "Лампочка",
+    "Light Bulb"
+  ],
+  "Şapka": [
+    "Papaq",
+    "Sombrero",
+    "Шляпа",
+    "Hat"
+  ],
+  "Ayakkabı": [
+    "Ayaqqabı",
+    "Zapato",
+    "Ботинок",
+    "Shoe"
+  ],
+  "Gömlek": [
+    "Köynək",
+    "Camiseta",
+    "Футболка",
+    "T-shirt"
+  ],
+  "Mum": [
+    "Şam",
+    "Vela",
+    "Свеча",
+    "Candle"
+  ],
+  "Kova": [
+    "Vedrə",
+    "Cubo",
+    "Ведро",
+    "Bucket"
+  ],
+  "Araba": [
+    "Maşın",
+    "Coche",
+    "Машина",
+    "Car"
+  ],
+  "Otobüs": [
+    "Avtobus",
+    "Autobús",
+    "Автобус",
+    "Bus"
+  ],
+  "Kamyon": [
+    "Yük maşını",
+    "Camión",
+    "Грузовик",
+    "Truck"
+  ],
+  "Bisiklet": [
+    "Velosiped",
+    "Bicicleta",
+    "Велосипед",
+    "Bicycle"
+  ],
+  "Uçak": [
+    "Təyyarə",
+    "Avión",
+    "Самолёт",
+    "Airplane"
+  ],
+  "Helikopter": [
+    "Helikopter",
+    "Helicóptero",
+    "Вертолёт",
+    "Helicopter"
+  ],
+  "Tren": [
+    "Qatar",
+    "Tren",
+    "Поезд",
+    "Train"
+  ],
+  "Sıcak Hava Balonu": [
+    "İsti hava şarı",
+    "Globo aerostático",
+    "Воздушный шар",
+    "Hot-air Balloon"
+  ],
+  "Traktör": [
+    "Traktor",
+    "Tractor",
+    "Трактор",
+    "Tractor"
+  ],
+  "Gemi": [
+    "Gəmi",
+    "Barco",
+    "Корабль",
+    "Ship"
+  ],
+  "Scooter": [
+    "Skuter",
+    "Patinete",
+    "Самокат",
+    "Scooter"
+  ],
+  "Güneş": [
+    "Günəş",
+    "Sol",
+    "Солнце",
+    "Sun"
+  ],
+  "Ay": [
+    "Ay",
+    "Luna",
+    "Луна",
+    "Moon"
+  ],
+  "Yıldız": [
+    "Ulduz",
+    "Estrella",
+    "Звезда",
+    "Star"
+  ],
+  "Bulut": [
+    "Bulud",
+    "Nube",
+    "Облако",
+    "Cloud"
+  ],
+  "Gezegen": [
+    "Planet",
+    "Planeta",
+    "Планета",
+    "Planet"
+  ],
+  "Yağmur Damlası": [
+    "Yağış damlası",
+    "Gota de lluvia",
+    "Капля",
+    "Raindrop"
+  ],
+  "Uçurtma": [
+    "Çərpələng",
+    "Cometa",
+    "Воздушный змей",
+    "Kite"
+  ],
+  "Balon": [
+    "Şar",
+    "Globo",
+    "Шарик",
+    "Balloon"
+  ],
+  "Uydu": [
+    "Peyk",
+    "Satélite",
+    "Спутник",
+    "Satellite"
+  ],
+  "Ev": [
+    "Ev",
+    "Casa",
+    "Дом",
+    "House"
+  ],
+  "Kule": [
+    "Qüllə",
+    "Torre",
+    "Башня",
+    "Tower"
+  ],
+  "Köprü": [
+    "Körpü",
+    "Puente",
+    "Мост",
+    "Bridge"
+  ],
+  "Çadır": [
+    "Çadır",
+    "Tienda de campaña",
+    "Палатка",
+    "Tent"
+  ],
+  "İglo": [
+    "İqlu",
+    "Iglú",
+    "Иглу",
+    "Igloo"
+  ],
+  "Piramit": [
+    "Piramida",
+    "Pirámide",
+    "Пирамида",
+    "Pyramid"
+  ],
+  "Kulübe": [
+    "Daxma",
+    "Cabaña",
+    "Хижина",
+    "Cabin"
+  ],
+  "Ahır": [
+    "Tövlə",
+    "Granero",
+    "Амбар",
+    "Barn"
+  ],
+  "Fabrika": [
+    "Fabrik",
+    "Fábrica",
+    "Фабрика",
+    "Factory"
+  ],
+  "Nota": [
+    "Not",
+    "Nota musical",
+    "Нота",
+    "Music Note"
+  ],
+  "Davul": [
+    "Nağara",
+    "Tambor",
+    "Барабан",
+    "Drum"
+  ],
+  "Futbol Topu": [
+    "Futbol topu",
+    "Balón de fútbol",
+    "Футбольный мяч",
+    "Football"
+  ],
+  "Zar": [
+    "Zər",
+    "Dado",
+    "Кубик",
+    "Die"
+  ],
+  "Trompet": [
+    "Truba",
+    "Trompeta",
+    "Труба",
+    "Trumpet"
+  ],
+  "Satranç Piyonu": [
+    "Şahmat piyadası",
+    "Peón",
+    "Пешка",
+    "Chess Pawn"
+  ],
+  "Kâğıt Gemi": [
+    "Kağız gəmi",
+    "Barco de papel",
+    "Бумажный кораблик",
+    "Paper Boat"
+  ],
+  "Oyun Kolu": [
+    "Oyun pultu",
+    "Mando",
+    "Геймпад",
+    "Gamepad"
+  ],
+  "Kukla": [
+    "Kukla",
+    "Muñeca",
+    "Кукла",
+    "Doll"
+  ],
+  "Kum Saati": [
+    "Qum saatı",
+    "Reloj de arena",
+    "Песочные часы",
+    "Hourglass"
+  ],
+  "Hayvanlar": [
+    "Heyvanlar",
+    "Animales",
+    "Животные",
+    "Animals"
+  ],
+  "Deniz": [
+    "Dəniz",
+    "Mar",
+    "Море",
+    "Sea"
+  ],
+  "Doğa": [
+    "Təbiət",
+    "Naturaleza",
+    "Природа",
+    "Nature"
+  ],
+  "Yiyecekler": [
+    "Yeməklər",
+    "Comida",
+    "Еда",
+    "Food"
+  ],
+  "Ev Eşyaları": [
+    "Ev əşyaları",
+    "Cosas de casa",
+    "Вещи для дома",
+    "Household Things"
+  ],
+  "Taşıtlar": [
+    "Nəqliyyat",
+    "Vehículos",
+    "Транспорт",
+    "Vehicles"
+  ],
+  "Gökyüzü": [
+    "Səma",
+    "Cielo",
+    "Небо",
+    "Sky"
+  ],
+  "Yapılar": [
+    "Tikililər",
+    "Edificios",
+    "Здания",
+    "Buildings"
+  ],
+  "Oyun ve Müzik": [
+    "Oyun və musiqi",
+    "Juego y música",
+    "Игры и музыка",
+    "Play and Music"
+  ],
+  "Hayvansever": [
+    "Heyvansevər",
+    "Amigo de los animales",
+    "Друг животных",
+    "Animal Lover"
+  ],
+  "Denizci": [
+    "Dənizçi",
+    "Marinero",
+    "Моряк",
+    "Sailor"
+  ],
+  "Doğa Gezgini": [
+    "Təbiət səyyahı",
+    "Explorador",
+    "Натуралист",
+    "Nature Explorer"
+  ],
+  "Usta Aşçı": [
+    "Usta aşpaz",
+    "Gran chef",
+    "Шеф-повар",
+    "Master Chef"
+  ],
+  "Ev Ressamı": [
+    "Ev rəssamı",
+    "Pintor del hogar",
+    "Домашний художник",
+    "Home Painter"
+  ],
+  "Sürücü": [
+    "Sürücü",
+    "Conductor",
+    "Водитель",
+    "Driver"
+  ],
+  "Gökbilimci": [
+    "Astronom",
+    "Astrónomo",
+    "Астроном",
+    "Astronomer"
+  ],
+  "Oyun Ustası": [
+    "Oyun ustası",
+    "Maestro del juego",
+    "Мастер игры",
+    "Game Master"
   ]
 }
