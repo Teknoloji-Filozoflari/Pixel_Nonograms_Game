@@ -29,6 +29,7 @@
 | 💾 **Yerel ilerleme** | Bulmacalar ve kayıtlar çevrimdışı çalışır; ilerleme SQLite ile saklanır. |
 | 🖥️ **Büyük tahtalara uygun** | Yakınlaştırma, kaydırma ve tam ekran tahta görünümü. |
 | 🖼️ **Galeri ve albümler** | Tamamlanan resimler albümleri doldurur; numaralı renk kutuları ve resmin ortaya çıkış animasyonu. |
+| 🎨 **Görünüm** | Ayarlar'dan dört tema (Gece, Okyanus, Orman, Mürdüm), dört tahta rengi, yazı tipi ve yazı boyutu seçilir; değişiklik anında uygulanır. |
 | 📅 **Günün bulmacası** | Her gün yeni bir bulmaca, seri sayacı, en iyi süreler ve 1.000 bulmacaya kadar süren görevler. |
 | 🔁 **Paylaş ve yedekle** | Bulmacaları .nono dosyası olarak paylaş/içe aktar; ilerlemeyi tek dosyaya yedekle. |
 

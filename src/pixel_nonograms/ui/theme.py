@@ -1,4 +1,4 @@
-"""Shared coral and teal themes for the Pixel game family."""
+"""Themes, board colours and fonts for the Pixel game family."""
 
 from dataclasses import dataclass
 from string import Template
@@ -18,29 +18,126 @@ class Theme:
     colors: dict[str, str]
 
 
-BOARD_COLORS = {
-    "board": "#FFFFFF", "clue": "#EDF1F2", "ink": "#29343B",
-    "grid": "#D5DDE0", "grid_major": "#8999A1", "cross": "#73838B",
-    "note": "#FFFFFF",
+BOARD_PRESETS = {
+    "white": ("Beyaz", {
+        "board": "#FFFFFF", "clue": "#EDF1F2", "ink": "#29343B",
+        "grid": "#D5DDE0", "grid_major": "#8999A1", "cross": "#73838B", "note": "#FFFFFF",
+    }),
+    "cream": ("Krem", {
+        "board": "#FBF6EA", "clue": "#F1E9D6", "ink": "#3A3128",
+        "grid": "#E2D8C2", "grid_major": "#A8987A", "cross": "#8C7C62", "note": "#FBF6EA",
+    }),
+    "mist": ("Açık gri", {
+        "board": "#EEF1F4", "clue": "#E1E6EB", "ink": "#232B33",
+        "grid": "#CBD3DB", "grid_major": "#7F8C99", "cross": "#6B7884", "note": "#EEF1F4",
+    }),
+    "mint": ("Nane", {
+        "board": "#F2FAF6", "clue": "#E1F1E9", "ink": "#21352D",
+        "grid": "#C9E2D6", "grid_major": "#7FA595", "cross": "#6A8C7E", "note": "#F2FAF6",
+    }),
+}
+BOARD_COLORS = dict(BOARD_PRESETS["white"][1])
+
+_NIGHT = {
+    "paper": "#23272E", "panel": "#2D333B", "text": "#E6E6E6",
+    "muted": "#AEB9C4", "accent": "#F3946F", "primary": "#F06C3B",
+    "primary_hover": "#FF8658", "on_primary": "#171D25",
+    "border": "#48505B", "button": "#343B45", "hover": "#414B58",
+    "selected": "#315B51", "selected_text": "#DCFFF0", "teal": "#8BC9B5",
+    "well": "#1C2229", "disabled": "#2B3038", "disabled_text": "#87929F",
+    "on_accent": "#171D25", "danger": "#FF98A5", "hint": "#E7BD78",
 }
 
 THEMES = {
-    "night": Theme("night", "Karanlık", {
-        **BOARD_COLORS,
-        "paper": "#23272E", "panel": "#2D333B", "text": "#E6E6E6",
-        "muted": "#AEB9C4", "accent": "#F3946F", "primary": "#F06C3B",
-        "primary_hover": "#FF8658", "on_primary": "#171D25",
-        "border": "#48505B", "button": "#343B45", "hover": "#414B58",
-        "selected": "#315B51", "selected_text": "#DCFFF0", "teal": "#8BC9B5",
-        "well": "#1C2229", "disabled": "#2B3038", "disabled_text": "#87929F",
-        "on_accent": "#171D25", "danger": "#FF98A5", "hint": "#E7BD78",
-    }),
+    "night": Theme("night", "Gece", {**BOARD_COLORS, **_NIGHT}),
+    "ocean": Theme("ocean", "Okyanus", {**BOARD_COLORS, **_NIGHT,
+        "paper": "#1B2433", "panel": "#243049", "text": "#E4ECF7", "muted": "#A7B6CC",
+        "accent": "#6FB7F3", "primary": "#3D8FE0", "primary_hover": "#5AA6F0",
+        "border": "#3A4A66", "button": "#2B3955", "hover": "#364769",
+        "selected": "#2E5A73", "selected_text": "#DDF3FF", "teal": "#7FD1C7",
+        "well": "#141C29", "disabled": "#222C3D", "disabled_text": "#8494AC"}),
+    "forest": Theme("forest", "Orman", {**BOARD_COLORS, **_NIGHT,
+        "paper": "#1D2620", "panel": "#26322A", "text": "#E5EEE6", "muted": "#A9BCAE",
+        "accent": "#E8C468", "primary": "#D9A93A", "primary_hover": "#EBBD52",
+        "border": "#3D4E42", "button": "#2D3B31", "hover": "#38493C",
+        "selected": "#3D6248", "selected_text": "#E3FFE9", "teal": "#93D1A2",
+        "well": "#161E19", "disabled": "#243028", "disabled_text": "#8A9C8F"}),
+    "plum": Theme("plum", "Mürdüm", {**BOARD_COLORS, **_NIGHT,
+        "paper": "#251E2C", "panel": "#30273A", "text": "#EEE6F2", "muted": "#BCAEC6",
+        "accent": "#F08DB8", "primary": "#D9558F", "primary_hover": "#E870A5",
+        "border": "#4C3F59", "button": "#382D44", "hover": "#453753",
+        "selected": "#5A3A63", "selected_text": "#FFE3F6", "teal": "#B9A3E8",
+        "well": "#1C1622", "disabled": "#2C2433", "disabled_text": "#968AA2"}),
 }
+
+FONT_SCALES = {"normal": ("Normal", 1.0), "large": ("Büyük", 1.15), "xlarge": ("Çok büyük", 1.3)}
+DEFAULT_FONT = "Segoe UI"
+# Offered font families; only the ones installed on this computer are listed.
+FONT_CHOICES = ("Segoe UI", "Verdana", "Tahoma", "Trebuchet MS", "Georgia", "Arial",
+                "DejaVu Sans", "Noto Sans", "Ubuntu", "Cantarell", "Comic Sans MS")
+
+_appearance = {"theme": "night", "board": "white", "font_family": DEFAULT_FONT,
+               "font_scale": "normal"}
+
+
+def current_theme_name() -> str:
+    return _appearance["theme"]
+
+
+def appearance() -> dict[str, str]:
+    return dict(_appearance)
+
+
+def configure_appearance(theme: str | None = None, board: str | None = None,
+                         font_family: str | None = None, font_scale: str | None = None) -> None:
+    """Set the appearance used by every themed widget; unknown values fall back."""
+    if theme is not None:
+        _appearance["theme"] = theme if theme in THEMES else "night"
+    if board is not None:
+        _appearance["board"] = board if board in BOARD_PRESETS else "white"
+        for item in THEMES.values():
+            item.colors.update(BOARD_PRESETS[_appearance["board"]][1])
+    if font_family is not None:
+        _appearance["font_family"] = font_family.strip() or DEFAULT_FONT
+    if font_scale is not None:
+        _appearance["font_scale"] = font_scale if font_scale in FONT_SCALES else "normal"
+
+
+def font_family() -> str:
+    return _appearance["font_family"]
+
+
+def font_scale() -> float:
+    return FONT_SCALES[_appearance["font_scale"]][1]
+
+
+def ui_font(pixel_size: int | None = None, bold: bool = False):
+    from PySide6.QtGui import QFont
+
+    font = QFont(font_family())
+    if pixel_size is not None:
+        font.setPixelSize(max(1, round(pixel_size * font_scale())))
+    font.setBold(bold)
+    return font
+
+
+def _apply_fonts(style: str) -> str:
+    import re
+
+    family = font_family().replace("'", "")
+    style = style.replace(f"'{DEFAULT_FONT}'", f"'{family}'")
+    scale = font_scale()
+    if scale == 1.0:
+        return style
+    return re.sub(r"font-size:\s*(\d+)px",
+                  lambda m: f"font-size: {round(int(m.group(1)) * scale)}px", style)
+
 
 CONTROL_STYLE = """
 QWidget { font-family: 'Segoe UI'; font-size: 13px; }
 QMainWindow, QStackedWidget, QDialog { background: $paper; color: $text; }
 QLabel { background: transparent; color: $text; }
+QCheckBox, QRadioButton { color: $text; }
 QPushButton, QToolButton { background: $button; color: $text;
     border: 1px solid $border; border-radius: 7px; padding: 8px 12px; }
 QPushButton:hover, QToolButton:hover { background: $hover; }
@@ -62,7 +159,7 @@ def theme_for(widget: QWidget) -> Theme:
         if name in THEMES:
             return THEMES[name]
         current = current.parentWidget()
-    return THEMES["night"]
+    return THEMES[current_theme_name()]
 
 
 def theme_color(widget: QWidget, role: str) -> QColor:
@@ -79,10 +176,12 @@ def contrasting_ink(background: QColor) -> QColor:
 
 def set_theme_style(widget: QWidget, template: str) -> None:
     widget._theme_style = template
-    widget.setStyleSheet(Template(template).substitute(theme_for(widget).colors))
+    widget.setStyleSheet(_apply_fonts(Template(template).substitute(theme_for(widget).colors)))
 
 
-def apply_theme(root: QWidget, name: str) -> None:
+def apply_theme(root: QWidget, name: str | None = None) -> None:
+    if name is None:
+        name = current_theme_name()
     if name not in THEMES:
         name = "night"
     root.setProperty("theme_name", name)

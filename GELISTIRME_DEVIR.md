@@ -205,5 +205,11 @@ Yığılmış PR'lar (#1 → #5) sırayla birleştirilmeli:
 - #3 Numaralı palet çubuğu (`ui/palette_bar.py`), bitiş animasyonu ve PNG (`ui/reveal.py`).
 - #4 Kademeli/albüm görevleri, şema v9 `best_times`, günün bulmacası ve seri (`services/daily.py`).
 - #5 .nono paylaş/içe aktar, ilerleme yedeği/geri yükleme, "Cevabı gör".
-Sonraki: görünüm seçenekleri, daha fazla başarım. Windows paketi: `tools/build_windows.py`.
+Sonraki: daha fazla başarım. Windows paketi: `tools/build_windows.py`.
 İçerik yenileme: 916 resim 9 konu albümüne ayrıldı (eski aile albümleri kaldırıldı).
+
+- Görünüm seçenekleri (Ayarlar > Görünüm): tema `night/ocean/forest/plum`, tahta
+  `white/cream/mist/mint`, yazı tipi ve yazı boyutu (`normal/large/xlarge`). Değerler
+  `appearance/*` ayarlarında; `ui/theme.py` içindeki `configure_appearance` hepsini uygular,
+  `set_theme_style` yazı tipini ve px boyutlarını şablonlara işler. Tahtalar açık renk
+  kalır, çünkü resim renkleri beyaza yakın tahtaya göre seçildi.

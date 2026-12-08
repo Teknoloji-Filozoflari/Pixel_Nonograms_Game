@@ -3256,5 +3256,89 @@
     "Maestro del juego",
     "Мастер игры",
     "Game Master"
+  ],
+  "Görünüm": [
+    "Görünüş",
+    "Apariencia",
+    "Внешний вид",
+    "Appearance"
+  ],
+  "Tema": [
+    "Mövzu",
+    "Tema",
+    "Тема",
+    "Theme"
+  ],
+  "Tahta rengi": [
+    "Taxta rəngi",
+    "Color del tablero",
+    "Цвет поля",
+    "Board colour"
+  ],
+  "Yazı tipi": [
+    "Şrift",
+    "Tipo de letra",
+    "Шрифт",
+    "Font"
+  ],
+  "Yazı boyutu": [
+    "Şrift ölçüsü",
+    "Tamaño de letra",
+    "Размер шрифта",
+    "Text size"
+  ],
+  "Varsayılan": [
+    "Standart",
+    "Predeterminado",
+    "По умолчанию",
+    "Default"
+  ],
+  "Gece": [
+    "Gecə",
+    "Noche",
+    "Ночь",
+    "Night"
+  ],
+  "Okyanus": [
+    "Okean",
+    "Océano",
+    "Океан",
+    "Ocean"
+  ],
+  "Orman": [
+    "Meşə",
+    "Bosque",
+    "Лес",
+    "Forest"
+  ],
+  "Mürdüm": [
+    "Gavalı",
+    "Ciruela",
+    "Слива",
+    "Plum"
+  ],
+  "Beyaz": [
+    "Ağ",
+    "Blanco",
+    "Белый",
+    "White"
+  ],
+  "Krem": [
+    "Krem",
+    "Crema",
+    "Кремовый",
+    "Cream"
+  ],
+  "Açık gri": [
+    "Açıq boz",
+    "Gris claro",
+    "Светло-серый",
+    "Light grey"
+  ],
+  "Nane": [
+    "Nanə",
+    "Menta",
+    "Мятный",
+    "Mint"
   ]
 }

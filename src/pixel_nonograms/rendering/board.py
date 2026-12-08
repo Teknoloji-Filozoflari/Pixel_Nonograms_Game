@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QWidget
 
 from pixel_nonograms.core import CellState, GameSession, analyze_board
 from pixel_nonograms.services.inventory import AREA_SIZES
-from pixel_nonograms.ui.theme import contrasting_ink, theme_color
+from pixel_nonograms.ui.theme import contrasting_ink, font_family, theme_color
 
 from .camera import Camera
 
@@ -359,7 +359,7 @@ class BoardWidget(QWidget):
         painter.save()
         painter.setClipping(False)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        font = QFont("Segoe UI")
+        font = QFont(font_family())
         font.setPixelSize(12)
         font.setBold(True)
         painter.setFont(font)

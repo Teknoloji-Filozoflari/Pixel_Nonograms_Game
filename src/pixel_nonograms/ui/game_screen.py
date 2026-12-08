@@ -37,6 +37,7 @@ from .progression import mission_reward_text, progression_summary
 from .reveal import REVEAL_DURATION_MS, RevealPicture, export_picture
 from .theme import (
     apply_theme,
+    current_theme_name,
     paint_wallpaper,
     set_theme_style,
     theme_for,
@@ -85,7 +86,7 @@ class GameScreen(QWidget):
                 "Pixel Nonograms",
             )
         )
-        self.setProperty("theme_name", "night")
+        self.setProperty("theme_name", current_theme_name())
         session.auto_x_completed_lines = self.settings.value("assist/auto_x", False, type=bool)
         session.auto_x_crossed_lines = self.settings.value("assist/clue_x", True, type=bool)
         self.setObjectName("game_screen")
@@ -443,7 +444,7 @@ class GameScreen(QWidget):
         if self.save_manager is not None:
             self._autosave_timer.start()
         self._refresh_status()
-        apply_theme(self, "night")
+        apply_theme(self)
 
     def open_tutorial(self) -> None:
         from .tutorial import open_tutorial
