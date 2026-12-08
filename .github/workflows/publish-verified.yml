@@ -23,6 +23,11 @@ on:
         description: Successful Nix build and smoke run ID
         required: true
         type: string
+      windows_run:
+        description: Optional successful Windows package run ID (setup program and portable zip)
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -44,7 +49,7 @@ jobs:
       - name: Require successful package checks
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_IDS: ${{ inputs.linux_run }} ${{ inputs.appimage_run }} ${{ inputs.rpm_run }} ${{ inputs.snap_run }} ${{ inputs.nix_run }}
+          RUN_IDS: ${{ inputs.linux_run }} ${{ inputs.appimage_run }} ${{ inputs.rpm_run }} ${{ inputs.snap_run }} ${{ inputs.nix_run }} ${{ inputs.windows_run }}
         shell: bash
         run: |
           set -euo pipefail
@@ -70,6 +75,17 @@ jobs:
           name: pixel-nonograms-snap-amd64
           github-token: ${{ github.token }}
           path: release-assets
+      - uses: actions/download-artifact@v4
+        if: inputs.windows_run != ''
+        with:
+          run-id: ${{ inputs.windows_run }}
+          name: Pixel-Nonograms-Windows-x64
+          github-token: ${{ github.token }}
+          path: release-assets
+      - name: Verify Windows checksums
+        if: inputs.windows_run != ''
+        working-directory: release-assets
+        run: sha256sum --check SHA256SUMS-windows.txt && rm SHA256SUMS-windows.txt
       - name: Build clean Python and source packages
         shell: bash
         run: |
