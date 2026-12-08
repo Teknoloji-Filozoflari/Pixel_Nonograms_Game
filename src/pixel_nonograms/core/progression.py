@@ -32,14 +32,15 @@ MISSIONS = (
     # Album missions: targets are the packaged album sizes (checked by tests).
     Mission('album_starter', 'İlk Adımlar albümünü tamamla', 5, 'album:starter', 'Çırak'),
     Mission('album_classics', 'Klasikler albümünü tamamla', 79, 'album:classics', 'Klasik Ressam'),
-    Mission('album_houses', 'Sokak Evleri albümünü tamamla', 145, 'album:houses', 'Mimar'),
-    Mission('album_towers', 'Kuleler albümünü tamamla', 133, 'album:towers', 'Kule Bekçisi'),
-    Mission('album_forest', 'Orman Silüeti albümünü tamamla', 126, 'album:forest', 'Ormancı'),
-    Mission('album_flowers', 'Çiçek Saksısı albümünü tamamla', 99, 'album:flowers', 'Bahçıvan'),
-    Mission('album_boats', 'Yelkenli Tekne albümünü tamamla', 96, 'album:boats', 'Kaptan'),
-    Mission('album_wings', 'Kanat Deseni albümünü tamamla', 86, 'album:wings', 'Kelebek Avcısı'),
-    Mission('album_garden', 'Geometrik Bahçe albümünü tamamla', 99, 'album:garden', 'Geometri Ustası'),
-    Mission('album_gallery', 'Piksel Galerisi albümünü tamamla', 132, 'album:gallery', 'Küratör'),
+    Mission('album_animals', 'Hayvanlar albümünü tamamla', 161, 'album:animals', 'Hayvansever'),
+    Mission('album_sea', 'Deniz albümünü tamamla', 84, 'album:sea', 'Denizci'),
+    Mission('album_nature', 'Doğa albümünü tamamla', 93, 'album:nature', 'Doğa Gezgini'),
+    Mission('album_food', 'Yiyecekler albümünü tamamla', 126, 'album:food', 'Usta Aşçı'),
+    Mission('album_home', 'Ev Eşyaları albümünü tamamla', 137, 'album:home', 'Ev Ressamı'),
+    Mission('album_vehicles', 'Taşıtlar albümünü tamamla', 85, 'album:vehicles', 'Sürücü'),
+    Mission('album_sky', 'Gökyüzü albümünü tamamla', 67, 'album:sky', 'Gökbilimci'),
+    Mission('album_buildings', 'Yapılar albümünü tamamla', 83, 'album:buildings', 'Mimar'),
+    Mission('album_play', 'Oyun ve Müzik albümünü tamamla', 80, 'album:play', 'Oyun Ustası'),
     # Skill missions: difficulty, daily habit and speed.
     Mission('easy25', '25 kolay bulmaca tamamla', 25, 'difficulty:easy', 'Isınma Turu'),
     Mission('medium25', '25 orta bulmaca tamamla', 25, 'difficulty:medium', 'Dengeli Çizer'),
@@ -166,6 +167,7 @@ MISSION_REWARDS = {
     "fast30": (("analysis_lens", 4), ("second_look", 2)),
     **{
         f"album_{name}": (("logic_hint", 6), ("error_check", 3), ("second_look", 2))
-        for name in ("houses", "towers", "forest", "flowers", "boats", "wings", "garden", "gallery")
+        for name in ("animals", "sea", "nature", "food", "home", "vehicles", "sky", "buildings",
+                     "play")
     },
 }

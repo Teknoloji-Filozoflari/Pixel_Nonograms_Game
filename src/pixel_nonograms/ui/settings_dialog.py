@@ -1,10 +1,29 @@
 """Persistent home-screen preferences and creation/help shortcuts."""
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QCheckBox, QDialog, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtGui import QFontDatabase
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from pixel_nonograms.i18n import tr
 
-from .theme import CONTROL_STYLE, apply_theme, set_theme_style
+from .theme import (
+    BOARD_PRESETS,
+    CONTROL_STYLE,
+    DEFAULT_FONT,
+    FONT_CHOICES,
+    FONT_SCALES,
+    THEMES,
+    appearance,
+    apply_theme,
+    set_theme_style,
+)
 
 
 class SettingsDialog(QDialog):
@@ -13,6 +32,7 @@ class SettingsDialog(QDialog):
     import_requested = Signal()
     backup_requested = Signal()
     restore_requested = Signal()
+    appearance_changed = Signal()
 
     def __init__(self, settings, parent=None):
         super().__init__(parent)
@@ -39,6 +59,37 @@ class SettingsDialog(QDialog):
             checkbox.toggled.connect(lambda value, option=key: settings.setValue(option, value))
             self.checkboxes[key] = checkbox
             layout.addWidget(checkbox)
+        look_heading = QLabel(tr("Görünüm"))
+        set_theme_style(look_heading, "color: $accent; font-size: 16px; font-weight: 700;")
+        layout.addWidget(look_heading)
+        form = QFormLayout()
+        form.setSpacing(8)
+        current = appearance()
+        installed = set(QFontDatabase.families())
+        families = [DEFAULT_FONT] + [name for name in FONT_CHOICES[1:] if name in installed]
+        if current["font_family"] not in families:
+            families.append(current["font_family"])
+        self.appearance_pickers = {}
+        for key, caption, options in (
+            ("theme", "Tema", [(name, theme.label) for name, theme in THEMES.items()]),
+            ("board", "Tahta rengi", [(name, label) for name, (label, _) in BOARD_PRESETS.items()]),
+            ("font_family", "Yazı tipi",
+             [(name, "Varsayılan" if name == DEFAULT_FONT else name) for name in families]),
+            ("font_scale", "Yazı boyutu",
+             [(name, label) for name, (label, _) in FONT_SCALES.items()]),
+        ):
+            picker = QComboBox()
+            for value, label in options:
+                picker.addItem(tr(label), value)
+            picker.setCurrentIndex(max(0, picker.findData(current[key])))
+            picker.currentIndexChanged.connect(
+                lambda _index, option=key, widget=picker: self._set_appearance(
+                    settings, option, widget.currentData()
+                )
+            )
+            self.appearance_pickers[key] = picker
+            form.addRow(tr(caption), picker)
+        layout.addLayout(form)
         note = QLabel(tr("Tercihler otomatik kaydedilir."))
         set_theme_style(note, "color: $muted;")
         layout.addWidget(note)
@@ -65,7 +116,13 @@ class SettingsDialog(QDialog):
         close.clicked.connect(self.accept)
         layout.addWidget(close)
         self.finished.connect(lambda: settings.sync())
-        apply_theme(self, "night")
+        apply_theme(self)
+
+    def _set_appearance(self, settings, key, value):
+        settings.setValue(f"appearance/{key}", value)
+        settings.sync()
+        self.appearance_changed.emit()
+        apply_theme(self)
 
     def _open(self, signal):
         self.accept()

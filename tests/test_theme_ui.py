@@ -1,4 +1,4 @@
-"""Language switching preserves play state; only the dark theme is available."""
+"""Language switching preserves play state; appearance options apply everywhere."""
 
 import os
 
@@ -129,7 +129,7 @@ def test_unknown_saved_theme_falls_back_to_night(app, tmp_path):
     widget = MainWindow(PuzzleLibrary(built_in_puzzles(), manager, db), manager, settings=settings)
     assert theme_for(widget).name == "night"
     assert not hasattr(widget.collection, "theme_picker")
-    assert tuple(THEMES) == ("night",)
+    assert {"night", "ocean", "forest", "plum"} <= set(THEMES)
     widget.close()
     db.close()
     set_language("tr")
@@ -246,3 +246,38 @@ def test_theme_text_and_puzzle_contrast(name):
     ]:
         values = sorted([luminance(colors[foreground]), luminance(colors[background])])
         assert (values[1] + 0.05) / (values[0] + 0.05) >= 4.5
+
+
+def test_appearance_options_apply_live_and_persist(app, window):
+    from pixel_nonograms.ui.settings_dialog import SettingsDialog
+    from pixel_nonograms.ui.theme import appearance, font_scale
+
+    window.open_puzzle("ilk-adim-01")
+    game = window.game_screen
+    dialog = SettingsDialog(window.settings, window)
+    dialog.appearance_changed.connect(window.apply_appearance)
+    pickers = dialog.appearance_pickers
+    pickers["theme"].setCurrentIndex(pickers["theme"].findData("ocean"))
+    pickers["board"].setCurrentIndex(pickers["board"].findData("cream"))
+    pickers["font_scale"].setCurrentIndex(pickers["font_scale"].findData("large"))
+    app.processEvents()
+    assert theme_for(game.board).name == "ocean"
+    assert theme_color(game.board, "board") == QColor("#FBF6EA")
+    assert theme_color(game.board, "accent") == QColor(THEMES["ocean"].colors["accent"])
+    assert font_scale() == 1.15
+    assert "font-size: 15px" in window.styleSheet()
+    dialog.accept()
+    window.settings.sync()
+    saved = QSettings(window.settings.fileName(), QSettings.Format.IniFormat)
+    assert saved.value("appearance/theme") == "ocean"
+    assert saved.value("appearance/board") == "cream"
+    assert saved.value("appearance/font_scale") == "large"
+    reopened = MainWindow(window.library, window.save_manager, settings=saved)
+    assert theme_for(reopened).name == "ocean"
+    assert appearance()["board"] == "cream"
+    reopened.close()
+    for key in ("theme", "board", "font_scale"):
+        window.settings.remove(f"appearance/{key}")
+    window.apply_appearance()
+    assert theme_for(window).name == "night"
+    assert theme_color(window, "board") == QColor("#FFFFFF")

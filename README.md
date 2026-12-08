@@ -4,7 +4,7 @@
   <p><strong>Sayıları takip et. Pikselleri tamamla.</strong></p>
   <p>Çevrimdışı çalışan, renkli ve siyah beyaz bulmacalara sahip masaüstü nonogram oyunu.</p>
   <p>
-    <a href="https://github.com/Teknoloji-Filozoflari/Pixel_Nonograms_Game/releases">⬇️ Linux sürümleri</a> ·
+    <a href="https://github.com/Teknoloji-Filozoflari/Pixel_Nonograms_Game/releases">⬇️ Sürümler</a> ·
     <a href="#kurulum">Kurulum</a> ·
     <a href="#geliştirme">Geliştirme</a>
   </p>
@@ -12,6 +12,7 @@
     <img alt="Python 3.13+" src="https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white">
     <img alt="PySide6" src="https://img.shields.io/badge/Aray%C3%BCz-PySide6-41CD52">
     <img alt="Linux paketleri" src="https://github.com/Teknoloji-Filozoflari/Pixel_Nonograms_Game/actions/workflows/linux-packages.yml/badge.svg">
+    <img alt="Windows paketi" src="https://github.com/Teknoloji-Filozoflari/Pixel_Nonograms_Game/actions/workflows/windows-package.yml/badge.svg">
   </p>
 </div>
 
@@ -28,6 +29,7 @@
 | 💾 **Yerel ilerleme** | Bulmacalar ve kayıtlar çevrimdışı çalışır; ilerleme SQLite ile saklanır. |
 | 🖥️ **Büyük tahtalara uygun** | Yakınlaştırma, kaydırma ve tam ekran tahta görünümü. |
 | 🖼️ **Galeri ve albümler** | Tamamlanan resimler albümleri doldurur; numaralı renk kutuları ve resmin ortaya çıkış animasyonu. |
+| 🎨 **Görünüm** | Ayarlar'dan dört tema (Gece, Okyanus, Orman, Mürdüm), dört tahta rengi, yazı tipi ve yazı boyutu seçilir; değişiklik anında uygulanır. |
 | 📅 **Günün bulmacası** | Her gün yeni bir bulmaca, seri sayacı, en iyi süreler ve 1.000 bulmacaya kadar süren görevler. |
 | 🔁 **Paylaş ve yedekle** | Bulmacaları .nono dosyası olarak paylaş/içe aktar; ilerlemeyi tek dosyaya yedekle. |
 
@@ -58,6 +60,8 @@
 | RPM | Fedora 43 x86_64 | `sudo dnf install ./pixel-nonograms-0.1.1-1.fc43.x86_64.rpm` |
 | Snap | snapd bulunan amd64 Linux | `sudo snap install --dangerous ./pixel-nonograms_0.1.1_amd64.snap` |
 | Nix / NixOS | x86_64 Linux | `nix run github:Teknoloji-Filozoflari/Pixel_Nonograms_Game/v0.1.1` |
+| Windows kurulum | Windows 10/11 x64 | `Piksel-Nonogram-<sürüm>-Setup.exe` dosyasını çalıştır |
+| Windows taşınabilir | Windows 10/11 x64 | ZIP'i aç, `pixel-nonograms.exe`'yi çalıştır |
 | Wheel / kaynak ZIP | Python 3.13+ | Sürüm sayfasından indir |
 
 Paketler 1.000 bulmacayı ve beş dilin çevirilerini içerir. `SHA256SUMS.txt`
@@ -79,7 +83,14 @@ sudo apt install ./pixel-nonograms_*_amd64.deb
 
 Uygulama menüsünden **Piksel Nonogram**'ı açın. Paketler Python kurulumuna ihtiyaç duymaz. AppImage için FUSE bulunmayan sistemlerde `APPIMAGE_EXTRACT_AND_RUN=1 ./Pixel_Nonograms-*-x86_64.AppImage` kullanılabilir. Paketlerin hedefi Debian 12/13 ve Pardus 23/25 masaüstüdür; doğrudan Pardus cihaz testi henüz yapılmadı. Ayrıntılar: [Linux dağıtım rehberi](README_LINUX.md).
 
-**Windows / kaynaktan çalıştırma:** Python 3.13 veya yeni sürüm kurun, ardından proje klasöründe:
+**Windows:** Kurulum programı yönetici izni istemeden yalnızca sizin hesabınıza kurar
+(isterseniz tüm kullanıcılar için kurmayı da seçebilirsiniz), Başlat menüsüne ve
+isteğe bağlı olarak masaüstüne kısayol ekler. Kaldırma, Ayarlar > Uygulamalar
+üzerinden yapılır; kayıtlı ilerleme `%LOCALAPPDATA%` altında kalır. Windows
+paketleri bir sonraki sürümden itibaren yayımlanır; v0.1.1 yalnızca Linux içindir.
+SmartScreen imzasız uygulama uyarısı verirse **Ek bilgi > Yine de çalıştır** seçin.
+
+**Kaynaktan çalıştırma (Windows dahil):** Python 3.13 veya yeni sürüm kurun, ardından proje klasöründe:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -120,6 +131,19 @@ Snap core24 ve Nix kaynak tabanlı ayrı iş akışlarını kullanır. Paket iş
 Actions üzerinden başlatılır; tüm kontroller başarılı olunca **Publish verified
 Linux packages** dosyaları, kaynak arşivlerini ve ortak SHA-256 listesini yayımlar.
 Yerel komutlar ve hedef sınırlamaları [README_LINUX.md](README_LINUX.md) içindedir.
+
+Windows kurulum programı **Windows package** iş akışında `windows-latest` üzerinde
+üretilir: testler, PyInstaller klasörü, Inno Setup kurulumu, sessiz kurulumla
+açılış testi ve kaldırma. Windows'ta yerelde de üretilebilir:
+
+```powershell
+python -m pip install -e . pyinstaller
+choco install innosetup   # isteğe bağlı; yoksa yalnızca taşınabilir ZIP üretilir
+python tools/build_windows.py
+```
+
+Sürüm yayınlarken başarılı Windows çalışmasının kimliği **Publish verified Linux
+packages** iş akışının `windows_run` alanına girilirse Windows dosyaları da sürüme eklenir.
 
 Üçüncü taraf bileşenler ve bildirimler için [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dosyasına bakın.
 

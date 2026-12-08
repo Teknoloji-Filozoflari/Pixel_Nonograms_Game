@@ -14,7 +14,15 @@ from pixel_nonograms.services import InventoryService, PuzzleLibrary, PuzzleStat
 from pixel_nonograms.services.albums import album_for, album_title
 
 from .collection_screen import CollectionScreen
-from .theme import CONTROL_STYLE, apply_theme, set_theme_style, theme_for
+from .theme import (
+    CONTROL_STYLE,
+    DEFAULT_FONT,
+    apply_theme,
+    configure_appearance,
+    current_theme_name,
+    set_theme_style,
+    theme_for,
+)
 
 if TYPE_CHECKING:
     from .editor_screen import EditorScreen
@@ -47,8 +55,14 @@ class MainWindow(QMainWindow):
         from pixel_nonograms.i18n import set_language
 
         set_language(self.settings.value("language", "tr"))
-        self.settings.setValue("appearance/theme", "night")
-        self.setProperty("theme_name", "night")
+        configure_appearance(
+            theme=str(self.settings.value("appearance/theme", "night")),
+            board=str(self.settings.value("appearance/board", "white")),
+            font_family=str(self.settings.value("appearance/font_family", DEFAULT_FONT)),
+            font_scale=str(self.settings.value("appearance/font_scale", "normal")),
+        )
+        self.settings.setValue("appearance/theme", current_theme_name())
+        self.setProperty("theme_name", current_theme_name())
         self.user_puzzles_dir = (
             Path(user_puzzles_dir)
             if user_puzzles_dir is not None
@@ -70,7 +84,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.collection)
         self.game_screen: GameScreen | None = None
         self.editor_screen: EditorScreen | None = None
-        apply_theme(self, "night")
+        apply_theme(self)
 
     def toggle_fullscreen(self) -> None:
         if self.game_screen is not None:
@@ -93,7 +107,18 @@ class MainWindow(QMainWindow):
         dialog.import_requested.connect(self.choose_puzzle_file)
         dialog.backup_requested.connect(self.choose_backup_file)
         dialog.restore_requested.connect(self.choose_restore_file)
+        dialog.appearance_changed.connect(self.apply_appearance)
         dialog.exec()
+
+    def apply_appearance(self) -> None:
+        """Re-read the saved appearance and repaint every open screen with it."""
+        configure_appearance(
+            theme=str(self.settings.value("appearance/theme", "night")),
+            board=str(self.settings.value("appearance/board", "white")),
+            font_family=str(self.settings.value("appearance/font_family", DEFAULT_FONT)),
+            font_scale=str(self.settings.value("appearance/font_scale", "normal")),
+        )
+        apply_theme(self)
 
     def choose_puzzle_file(self) -> None:
         from PySide6.QtWidgets import QFileDialog

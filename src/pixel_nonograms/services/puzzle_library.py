@@ -507,7 +507,8 @@ def built_in_puzzles() -> tuple[Puzzle, ...]:
     )
     additions = tuple(
         _from_rows(record["id"], record["title"], Difficulty(record["difficulty"]),
-                   tuple(record["rows"]), palette=tuple(record["palette"]))
+                   tuple(record["rows"]), palette=tuple(record["palette"]),
+                   tags=tuple(record.get("tags", ())))
         for record in records
     )
     packaged = []

@@ -50,7 +50,10 @@ ve görevlerden daha güçlü ödüller alma döngüsü korunmalı.
 - Katalog 1.000 bulmacaya çıktı: siyah-beyaz Kolay/Orta/Zor/Uzman
   275/225/175/125; ayrıca renkli 100/50/25/25. Önceki 84 çizim ve kimlik
   korunur; 916 yeni çizim `catalog_extended.json` içindedir. Üretici:
-  `tools/build_extended_catalog.py`. Her yeni tahta hem özgün hem boş çizgileri
+  `tools/build_extended_catalog.py`; resimler `tools/picture_subjects.py` içindeki
+  136 tanınır konudan (hayvan, deniz, doğa, yiyecek, ev eşyası, taşıt, gökyüzü, yapı,
+  oyun/müzik) `tools/picture_render.py` ile çizilir. Her kayıt `album:<id>` etiketi
+  taşır; albüm görevlerinin hedefleri albüm boyutlarıyla eşleşmelidir (test var). Her yeni tahta hem özgün hem boş çizgileri
   çıkarılmış haliyle tek çözüm doğrulamasından geçer; tekrarlanan çözümler elenir.
   Seviye sekmeleri iki renk türünü de içerir (375/275/200/150); Renkli 200'dür.
   Çizim aileleri ve numaralı başlıklar beş dili destekler. Zorluk sınıfları
@@ -202,7 +205,14 @@ Yığılmış PR'lar (#1 → #5) sırayla birleştirilmeli:
 - #3 Numaralı palet çubuğu (`ui/palette_bar.py`), bitiş animasyonu ve PNG (`ui/reveal.py`).
 - #4 Kademeli/albüm görevleri, şema v9 `best_times`, günün bulmacası ve seri (`services/daily.py`).
 - #5 .nono paylaş/içe aktar, ilerleme yedeği/geri yükleme, "Cevabı gör".
-Sonraki: Windows paketi, içerik yenileme (916 üretilmiş çizim), görünüm seçenekleri.
+Windows paketi: `tools/build_windows.py`.
+İçerik yenileme: 916 resim 9 konu albümüne ayrıldı (eski aile albümleri kaldırıldı).
+
+- Görünüm seçenekleri (Ayarlar > Görünüm): tema `night/ocean/forest/plum`, tahta
+  `white/cream/mist/mint`, yazı tipi ve yazı boyutu (`normal/large/xlarge`). Değerler
+  `appearance/*` ayarlarında; `ui/theme.py` içindeki `configure_appearance` hepsini uygular,
+  `set_theme_style` yazı tipini ve px boyutlarını şablonlara işler. Tahtalar açık renk
+  kalır, çünkü resim renkleri beyaza yakın tahtaya göre seçildi.
 
 - Yeni başarımlar (`core/progression.py`): zorluk görevleri (`difficulty:<seviye>`),
   en uzun üst üste gün serisi (`streak`, tamamlanma tarihlerinden) ve süreli çözümler

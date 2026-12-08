@@ -39,6 +39,7 @@ from .progression import ProgressionDialog, progression_summary
 from .theme import (
     PuzzlePreview,
     apply_theme,
+    current_theme_name,
     paint_wallpaper,
     set_theme_style,
     theme_color,
@@ -369,7 +370,7 @@ class CollectionScreen(QWidget):
                 "Pixel Nonograms",
             )
         )
-        self.setProperty("theme_name", "night")
+        self.setProperty("theme_name", current_theme_name())
         self.visible_entries: tuple[PuzzleEntry, ...] = ()
         self.cards: list[PuzzleCard] = []
         self._card_cache: dict[str, PuzzleCard] = {}
@@ -523,7 +524,7 @@ class CollectionScreen(QWidget):
         browse.addWidget(scroll, 1)
         self.pages.addWidget(self.browse_page)
         self.refresh()
-        apply_theme(self, "night")
+        apply_theme(self)
 
     def _build_home_page(self) -> QWidget:
         scroll = QScrollArea()

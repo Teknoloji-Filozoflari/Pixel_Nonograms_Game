@@ -5,6 +5,8 @@ from PySide6.QtWidgets import QComboBox
 
 from pixel_nonograms.i18n import LANGUAGES, language, tr
 
+from .theme import set_theme_style
+
 
 class LanguagePicker(QComboBox):
     def __init__(self, parent, on_change):
@@ -14,17 +16,17 @@ class LanguagePicker(QComboBox):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAccessibleName(tr("Dil"))
         self.setToolTip(tr("Dil"))
-        self.setStyleSheet("""
-            QComboBox { background: #263C3B; color: #D4E8E2;
-                border: 1px solid #52786D; border-radius: 10px;
+        set_theme_style(self, """
+            QComboBox { background: $selected; color: $selected_text;
+                border: 1px solid $border; border-radius: 10px;
                 padding: 0 14px; font-weight: 600; }
-            QComboBox:hover { background: #315048; border-color: #85C7AD; }
-            QComboBox:focus { border: 2px solid #F3946F; }
+            QComboBox:hover { background: $hover; border-color: $teal; }
+            QComboBox:focus { border: 2px solid $accent; }
             QComboBox::drop-down { border: none; width: 26px; }
             QComboBox::down-arrow { image: none; }
-            QComboBox QAbstractItemView { background: #263238; color: #E5F1ED;
-                selection-background-color: #315B51; padding: 6px;
-                border: 1px solid #52786D; }
+            QComboBox QAbstractItemView { background: $panel; color: $text;
+                selection-background-color: $selected; padding: 6px;
+                border: 1px solid $border; }
         """)
         for code, name in LANGUAGES.items():
             self.addItem(name, code)
